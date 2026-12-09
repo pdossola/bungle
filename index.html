@@ -176,7 +176,7 @@ button{cursor:pointer}
 <div class="modal" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupT">
   <div class="dlg">
     <h2 id="setupT">Players &amp; setup</h2>
-    <label class="f">Game name<input id="sName" maxlength="60"></label>
+    <label class="f">Game name<input id="sName" maxlength="60" placeholder="e.g. Game Night ZONK"></label>
     <label class="f">Date<input id="sDate" maxlength="30"></label>
     <div class="f">Players, in rolling order (name · nickname)</div>
     <div id="sPlayers"></div>
@@ -232,14 +232,14 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>Number(n).toLocaleString('en-US');
 const today=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
 const uid=()=>Math.random().toString(36).slice(2,9);
-const blank=()=>({v:1,name:'Game Night ZONK',date:today(),players:[1,2,3,4].map(i=>({id:'p'+i,name:'Player '+i,nick:''})),rules:{r3:'',r5:'',r8:'',l3:''},quick:false,social:{},bonus:[],turns:[]});
+const blank=()=>({v:1,name:'',date:today(),players:[1,2,3,4].map(i=>({id:'p'+i,name:'',nick:''})),rules:{r3:'',r5:'',r8:'',l3:''},quick:false,social:{},bonus:[],turns:[]});
 
 let state=null, mode='loading', ref=null, fbUser=null;
 let draft={mode:'turn',pts:'',act:'',xs:{}}, lastCur=null;
 
 /* ---------- derived game state ---------- */
 function calc(st){
-  const P=st.players.map(p=>({...p,total:0,x:0,log:[],c3:false}));
+  const P=st.players.map((p,i)=>({...p,name:p.name||'Player '+(i+1),total:0,x:0,log:[],c3:false}));
   const by=Object.fromEntries(P.map(p=>[p.id,p]));
   const ms={}, cross3=[]; let half=-1;
   const ev=[...st.turns.map(t=>({t,at:t.at||0})),...(st.bonus||[]).map(b=>({b,at:b.at||0}))].sort((a,b)=>a.at-b.at);
@@ -575,17 +575,17 @@ $('eYes').onclick=()=>{$('endDlg').classList.remove('open');commit(s=>{s.ended=t
 /* setup dialog */
 let sp=[];
 function drawPlayers(){
-  $('sPlayers').innerHTML=sp.map((p,i)=>`<div class="prow"><input aria-label="Player ${i+1} name" data-i="${i}" data-f="name" value="${esc(p.name)}" maxlength="24"><input aria-label="Player ${i+1} nickname" placeholder="Nickname" data-i="${i}" data-f="nick" value="${esc(p.nick)}" maxlength="40"><button type="button" data-up="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" data-rm="${i}" aria-label="Remove player">×</button></div>`).join('');
+  $('sPlayers').innerHTML=sp.map((p,i)=>`<div class="prow"><input aria-label="Player ${i+1} name" data-i="${i}" data-f="name" placeholder="Player ${i+1}" value="${esc(p.name)}" maxlength="24"><input aria-label="Player ${i+1} nickname" placeholder="Nickname" data-i="${i}" data-f="nick" value="${esc(p.nick)}" maxlength="40"><button type="button" data-up="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" data-rm="${i}" aria-label="Remove player">×</button></div>`).join('');
 }
 $('setupBtn').onclick=()=>{sp=state.players.map(p=>({...p}));$('sName').value=state.name||'';$('sDate').value=state.date||'';drawPlayers();$('setup').classList.add('open');$('sName').focus()};
 $('sPlayers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)sp[i][e.target.dataset.f]=e.target.value});
 $('sPlayers').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),r=e.target.closest('[data-rm]');if(u){const i=+u.dataset.up;[sp[i-1],sp[i]]=[sp[i],sp[i-1]];drawPlayers()}if(r){sp.splice(+r.dataset.rm,1);drawPlayers()}});
 $('sAdd').onclick=()=>{if(sp.length<12){sp.push({id:uid(),name:'Player '+(sp.length+1),nick:''});drawPlayers()}};
 $('sCancel').onclick=()=>$('setup').classList.remove('open');
-$('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(p=>({id:p.id,name:p.name.trim()||'Player',nick:p.nick.trim()}));commit(s=>{s.name=$('sName').value.trim();s.date=$('sDate').value.trim();s.players=ps});$('setup').classList.remove('open')};
+$('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(p=>({id:p.id,name:p.name.trim()||'Player',nick:p.nick.trim()}));commit(s=>{s.name=$('sName').value.trim();s.date=$('sDate').value.trim();if(ps.length)s.players=ps});$('setup').classList.remove('open')};
 $('newBtn').onclick=()=>$('confirm').classList.add('open');
 $('cNo').onclick=()=>$('confirm').classList.remove('open');
-$('cYes').onclick=()=>{commit(s=>{const b=blank();for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open')};
+$('cYes').onclick=()=>{commit(s=>{const b=blank();for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open');$('setupBtn').click()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const m of document.querySelectorAll('.modal.open'))m.classList.remove('open');ruleQ.length=0}});
 
 /* ---------- start ---------- */
