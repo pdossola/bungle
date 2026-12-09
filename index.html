@@ -157,7 +157,7 @@ button{cursor:pointer}
 <main class="main">
   <div class="banners" id="banners" aria-live="polite"></div>
   <div class="board" id="board" aria-label="Scoreboard"></div>
-  <p class="foot" id="foot">Anyone with this link can watch live; only the signed-in scorekeeper can log turns. One row per round, like the paper sheet. ★ = 1 X, shown next to what earned it (IN for entering the game, 2P, ZIG, ALE, ALO, 2-4-6, 246S, DOOM, YAT, SOC, SYM). Half-time and final rows show score (total X’s). TIME is when each round started.</p>
+  <p class="foot" id="foot">Anyone with this link can watch live; only the signed-in scorekeeper can log turns. One row per round, like the paper sheet. ★ = 1 X, shown next to what earned it (IN for entering the game, 2P, ZIG, AE, AO, 2-4-6, 246S, DOOM, YAT, SOC, SYM). Half-time and final rows show score (total X’s). TIME is when each round started.</p>
 </main>
 </div>
 
@@ -217,8 +217,8 @@ button{cursor:pointer}
 const KEY='bungle-gh-v1', DOC='games/current';
 const RULES=['2 Pair','Ziggety','Parlay','Parlay + Same Die','Parlay + Munson','246 Save','Evil Doom'];
 const XS=[
-  {k:'p2',l:'2 Pair',c:'2P',s:1,r:'2 Pair'},{k:'zig',l:'Ziggety',c:'ZIG',s:1,r:'Ziggety'},
-  {k:'ale',l:'All Even',c:'ALE',s:1},{k:'alo',l:'All Odd',c:'ALO',s:1},
+  {k:'p2',l:'2 Pair',c:'2P',s:1,r:'2 Pair'},{k:'zig',l:'Ziggety',c:'ZIG',s:1,r:'Ziggety',max:1,n:'1 per turn'},
+  {k:'ale',l:'All Even',c:'AE',s:1},{k:'alo',l:'All Odd',c:'AO',s:1},
   {k:'t246',l:'2·4·6 + 2 scoring',c:'2-4-6',s:1},
   {k:'save',l:'246 Save',c:'246S',s:1,r:'246 Save'},{k:'doom',l:'Evil Doom',c:'DOOM',s:6,r:'Evil Doom',n:'6 X’s each'},
   {k:'yat',l:'Yahtzee',c:'YAT',s:1},
@@ -405,6 +405,7 @@ function renderPanel(g){
     return `<div class="xrow${v?' on':''}"><span>${esc(x.l)}${x.n?`<small>${x.n}</small>`:''}</span><button type="button" data-x="${x.k}" data-d="-1" aria-label="Remove ${esc(x.l)}">−</button><output>${v/(x.s)}</output><button type="button" data-x="${x.k}" data-d="1" aria-label="Add ${esc(x.l)}">+</button></div>`;
   }).join('');
   for(const el of $('entry').querySelectorAll('button,input')) el.disabled=ro;
+  for(const b of $('xs').querySelectorAll('[data-d="1"]')){const x=XS.find(v=>v.k===b.dataset.x);if(x&&x.max&&(draft.xs[x.k]||0)>=x.max*x.s)b.disabled=true}
   validate(g);
 }
 function validate(g){
@@ -429,7 +430,7 @@ function validate(g){
 $('pts').addEventListener('input',e=>{draft.pts=e.target.value;if(draft.pts!==''&&draft.act){draft.act='';for(const b of $('acts').children)b.setAttribute('aria-pressed','false')}validate()});
 $('pts').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('saveBtn').disabled)$('saveBtn').click()});
 $('acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;draft.act=draft.act===b.dataset.act?'':b.dataset.act;if(draft.act){draft.pts='';$('pts').value=''}renderPanel(calc(state))});
-$('xs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=XS.find(v=>v.k===b.dataset.x);draft.xs[x.k]=Math.max(0,(draft.xs[x.k]||0)+x.s*(+b.dataset.d));if(!draft.xs[x.k])delete draft.xs[x.k];renderPanel(calc(state))});
+$('xs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=XS.find(v=>v.k===b.dataset.x);draft.xs[x.k]=Math.min(x.max?x.max*x.s:1e9,Math.max(0,(draft.xs[x.k]||0)+x.s*(+b.dataset.d)));if(!draft.xs[x.k])delete draft.xs[x.k];renderPanel(calc(state))});
 $('saveBtn').onclick=()=>{
   const g=calc(state), p=g.cur; if(!p) return;
   const t={id:uid(),p:p.id,at:Date.now(),xs:{...draft.xs}};
@@ -439,11 +440,11 @@ $('saveBtn').onclick=()=>{
   const before=calc(state).ms;
   commit(s=>s.turns.push(t));
   const after=calc(state);
-  for(const [k,label] of SLOTS){const mk=MSK[k];if(!before[mk]&&after.ms[mk]&&!state.rules[k]&&!state.quick&&!ruleQ.some(q=>q.k===k))ruleQ.push({k,label,who:after.ms[mk]})}
+  for(const [k,label] of SLOTS){const mk=MSK[k];if(after.ms[mk]&&!ruleLater[k]&&!state.rules[k]&&!state.quick&&!ruleQ.some(q=>q.k===k))ruleQ.push({k,label,who:after.ms[mk]})}
   if(ruleQ.length) showRuleQ(); else $('pts').focus();
 };
 const MSK={r3:3000,r5:5000,r8:8000,l3:'l3'};
-const ruleQ=[];
+const ruleQ=[], ruleLater={};
 function showRuleQ(){
   const q=ruleQ[0]; if(!q){$('pickRule').classList.remove('open');return}
   const g=calc(state), p=g.by[q.who], nm=p?(p.nick||p.name):'Someone';
@@ -456,7 +457,7 @@ function showRuleQ(){
   const f=$('prOpts').querySelector('button'); if(f) f.focus();
 }
 $('prOpts').addEventListener('click',e=>{const b=e.target.closest('[data-rule]');if(!b)return;const q=ruleQ.shift();commit(s=>{s.rules[q.k]=b.dataset.rule});showRuleQ()});
-$('prLater').onclick=()=>{ruleQ.shift();showRuleQ()};
+$('prLater').onclick=()=>{const q=ruleQ.shift();if(q)ruleLater[q.k]=1;showRuleQ()};
 $('undoBtn').onclick=()=>commit(s=>{s.ended=false;const t=s.turns.pop();if(t&&s.bonus)s.bonus=s.bonus.filter(b=>b.at<(t.at||0));if(t&&s.social){for(const k in s.social)if(+k>=Math.floor(s.turns.length/Math.max(1,s.players.length)))delete s.social[k]}});
 $('rules').addEventListener('change',e=>{const k=e.target.dataset.slot;if(k)commit(s=>{s.rules[k]=e.target.value})});
 $('quick').onchange=e=>commit(s=>{s.quick=e.target.checked});
@@ -585,7 +586,7 @@ $('sCancel').onclick=()=>$('setup').classList.remove('open');
 $('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(p=>({id:p.id,name:p.name.trim()||'Player',nick:p.nick.trim()}));commit(s=>{s.name=$('sName').value.trim();s.date=$('sDate').value.trim();if(ps.length)s.players=ps});$('setup').classList.remove('open')};
 $('newBtn').onclick=()=>$('confirm').classList.add('open');
 $('cNo').onclick=()=>$('confirm').classList.remove('open');
-$('cYes').onclick=()=>{commit(s=>{const b=blank();for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open');$('setupBtn').click()};
+$('cYes').onclick=()=>{for(const k in ruleLater)delete ruleLater[k];commit(s=>{const b=blank();for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open');$('setupBtn').click()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const m of document.querySelectorAll('.modal.open'))m.classList.remove('open');ruleQ.length=0}});
 
 /* ---------- start ---------- */
