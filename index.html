@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUNGLE Live Scoreboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect x=%228%22 y=%228%22 width=%2284%22 height=%2284%22 rx=%2218%22 fill=%22%23C8321C%22/%3E%3Cg fill=%22%23fff%22%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%229%22/%3E%3Ccircle cx=%2270%22 cy=%2230%22 r=%229%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%229%22/%3E%3Ccircle cx=%2230%22 cy=%2270%22 r=%229%22/%3E%3Ccircle cx=%2270%22 cy=%2270%22 r=%229%22/%3E%3C/g%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:opsz,wght@9..40,500;9..40,700;9..40,800&family=Permanent+Marker&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
+<style>
+/* VOICE: game-night loud, street-poster energy, but a tool you can read across a Teams screen share
+   IDEA: the hand-kept score sheet on a clipboard, one marker column per player
+   PICTURE: the board itself — big running totals, red X stars, a yellow half-time band
+   COLOUR and TYPE: cream paper, near-black ink, die red, mustard; Sedgwick tag logo, Bungee numbers, DM Sans text
+   LAYOUT: logo bar, then turn entry left / board right; stacks to entry then board on phones */
+:root{color-scheme:light dark;--bg:light-dark(#FFF4E0,#16141F);--card:light-dark(#FFFFFF,#211E2C);--ink:light-dark(#110F1A,#FFF4E0);--soft:light-dark(#3A3646,#D9D3C4);--line:light-dark(#E6D8BC,#3A3547);--red:light-dark(#B3301B,#FF7A5C);--die:#C8321C;--gold:#F5B82E;--dark:#110F1A}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.num{font-family:Bungee,Impact,sans-serif;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--dark);color:#FFF4E0;padding:12px max(3vw,14px);display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
+.logo{font-family:"Sedgwick Ave Display",cursive;font-size:44px;line-height:1;color:var(--die);-webkit-text-stroke:2px #FFF4E0;paint-order:stroke fill;text-shadow:3px 3px 0 #000}
+.logo b{color:#FFF4E0;-webkit-text-stroke:2px #000;font-weight:400}
+.brand{display:flex;align-items:center;gap:8px}
+.tagline{background:#FFF4E0;color:var(--dark);border:2px solid #000;padding:2px 10px;font-family:"Permanent Marker",cursive;font-size:15px;transform:rotate(-3deg);box-shadow:3px 3px 0 var(--die);white-space:nowrap}
+.top{border-bottom:10px solid var(--gold);background-image:linear-gradient(rgba(255,244,224,.05) 2px,transparent 2px),linear-gradient(90deg,rgba(255,244,224,.05) 2px,transparent 2px);background-size:64px 30px}
+.game{flex:1 1 220px}
+.game .gname{font-family:"Permanent Marker",cursive;font-size:22px;line-height:1.1}
+.game .gdate{font-size:13px;color:#D9D3C4}
+.chip{font-size:13px;font-weight:700;padding:6px 10px;border-radius:999px;background:#2B2838;white-space:nowrap}
+.chip.live{background:#1F5E3A}.chip.view{background:#5C4A12}
+.tbtn{background:transparent;border:2px solid #FFF4E0;border-radius:10px;padding:8px 12px;min-height:44px;font-weight:700}
+.tbtn:hover{background:#FFF4E0;color:var(--dark)}
+.tbtn.end{background:var(--die);border-color:var(--die)}.tbtn.end:hover{background:#fff;color:var(--die)}
+.tbtn:disabled{opacity:.4;cursor:not-allowed}
+</style>
+<header class="top">
+  <div class="brand"><div class="logo" aria-label="BUNGLE">BUN<b>GLE</b></div>
+    <svg width="40" height="46" viewBox="0 0 96 110" style="transform:rotate(18deg)" aria-hidden="true"><rect x="6" y="6" width="76" height="76" rx="16" fill="#C8321C" stroke="#FFF4E0" stroke-width="6"/><path d="M26 82 v16 a5 5 0 0 0 10 0 v-16 Z M58 82 v24 a5 5 0 0 0 10 0 v-24 Z" fill="#C8321C"/><circle cx="26" cy="26" r="7" fill="#fff"/><circle cx="62" cy="26" r="7" fill="#fff"/><circle cx="44" cy="44" r="7" fill="#fff"/><circle cx="26" cy="62" r="7" fill="#fff"/><circle cx="62" cy="62" r="7" fill="#fff"/></svg>
+    <span class="tagline">a zonk dice game</span></div>
+  <div class="game"><div class="gname" id="gname">Game night</div><div class="gdate" id="gdate"></div></div>
+  <span class="chip" id="sync">Connecting…</span>
+  <button class="tbtn" id="authBtn" type="button" hidden>Scorekeeper sign in</button>
+  <button class="tbtn" id="undoBtn" type="button">Undo last turn</button>
+  <button class="tbtn" id="setupBtn" type="button">Players &amp; setup</button>
+  <button class="tbtn" id="newBtn" type="button">New game</button>
+  <button class="tbtn" id="tvBtn" type="button" aria-pressed="false">TV view</button>
+  <button class="tbtn end" id="endBtn" type="button">End game</button>
+</header>
+
+<style>
+.wrap{display:flex;flex-wrap:wrap;gap:18px;padding:18px max(3vw,14px) 40px;align-items:flex-start}
+.side{flex:1 1 300px;max-width:380px;display:flex;flex-direction:column;gap:16px}
+.main{flex:999 1 560px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:16px}
+.card h2{margin:0 0 10px;font-family:Bungee,sans-serif;font-weight:400;font-size:18px;line-height:1.1}
+.now{font-family:"Permanent Marker",cursive;font-size:28px;line-height:1.1;color:var(--red)}
+.nowsub{font-size:14px;color:var(--soft);margin-bottom:12px}
+.seg{display:flex;border:2px solid var(--ink);border-radius:10px;overflow:hidden;margin-bottom:8px}
+.seg button{flex:1;border:0;background:transparent;padding:8px;min-height:40px;font-weight:700;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.scorein{display:flex;flex-direction:column;gap:4px}
+.scorein input{flex:1;font-size:22px;font-weight:800;padding:8px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);min-height:48px}
+.hint{font-size:14px;margin-top:6px;min-height:21px;color:var(--soft)}
+.hint.bad{color:var(--red);font-weight:700}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin-top:12px}
+.acts button{border:2px solid var(--ink);background:var(--bg);border-radius:10px;min-height:44px;font-weight:800;font-size:13px;padding:4px}
+.acts button[aria-pressed=true]{background:var(--die);border-color:var(--die);color:#fff}
+.xs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-top:6px}
+.xrow{display:flex;align-items:center;gap:6px;border:2px solid var(--line);border-radius:10px;padding:4px 6px}
+.xrow span{flex:1;font-size:14px;font-weight:700;line-height:1.2}
+.xrow small{display:block;font-weight:500;color:var(--soft);font-size:12px}
+.xrow button{width:36px;height:36px;border-radius:8px;border:2px solid var(--ink);background:var(--bg);font-weight:800;font-size:18px;line-height:1}
+.xrow output{width:22px;text-align:center;font-weight:800;color:var(--red)}
+.xrow.on{border-color:var(--red)}
+.save{width:100%;margin-top:14px;background:var(--die);color:#fff;border:3px solid var(--ink);border-radius:12px;min-height:54px;font-family:Bungee,sans-serif;font-size:18px;box-shadow:4px 4px 0 var(--ink)}
+.save:disabled{opacity:.45;cursor:not-allowed}
+.rrow{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.rrow label{font-size:13px;font-weight:800;line-height:1.2}
+.rrow label small{display:block;font-weight:500;color:var(--soft)}
+.rrow select{border:2px solid var(--ink);border-radius:8px;background:var(--bg);padding:8px;min-height:44px;font-size:15px}
+.rrow.due select{border-color:var(--red);box-shadow:0 0 0 3px var(--gold)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:2px solid var(--ink);background:var(--bg);border-radius:999px;min-height:44px;padding:4px 14px;font-weight:800;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.brow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:10px}
+.bbtn{border:2px solid var(--ink);background:var(--gold);color:var(--dark);border-radius:10px;min-height:44px;font-weight:800;font-size:14px}
+.bbtn:disabled{opacity:.45;cursor:not-allowed}
+.qp{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700}
+.qp input{width:20px;height:20px}
+</style>
+<div class="wrap">
+<aside class="side">
+  <section class="card" id="entry" aria-label="Log a turn">
+    <h2>Now rolling</h2>
+    <div class="now" id="nowNick">—</div>
+    <div class="nowsub" id="nowSub"></div>
+    <div class="scorein"><label for="pts" class="num" style="font-size:14px">Points this turn</label><input id="pts" inputmode="numeric" type="number" step="50" min="0" placeholder="e.g. 500"></div>
+    <div class="hint" id="ptsHint">Type the points scored this turn, or pick what went wrong.</div>
+    <div class="acts" id="acts"></div>
+    <h2 style="margin-top:16px">X’s this turn</h2>
+    <div class="xs" id="xs"></div>
+    <button class="save" id="saveBtn" type="button" disabled>Save turn →</button>
+  </section>
+  <section class="card" aria-label="Social and Sympathy X's">
+    <h2>Social &amp; Sympathy X’s</h2>
+    <p class="nowsub" style="margin:0 0 8px">Tap everyone who earned it, then give the X.</p>
+    <div class="chips" id="bonusPick"></div>
+    <div class="brow"><button type="button" class="bbtn" data-give="soc">Give Social X</button><button type="button" class="bbtn" data-give="sym">Give Sympathy X</button></div>
+    <div class="hint" id="bonusHint"></div>
+  </section>
+  <section class="card" aria-label="Special rules">
+    <h2>Special rules</h2>
+    <div id="rules"></div>
+    <label class="qp"><input type="checkbox" id="quick"> Quick Play — all special rules on</label>
+  </section>
+</aside>
+
+<style>
+.banners{display:flex;flex-direction:column;gap:8px}
+.ban{border:3px solid var(--ink);border-radius:14px;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;background:var(--gold);color:var(--dark);font-weight:700}
+.ban.win{background:var(--dark);color:#FFF4E0;border-color:var(--gold)}
+.ban.win .num{color:var(--gold);font-size:22px}
+.ban.red{background:var(--die);color:#fff}
+.ban button{border:2px solid currentColor;background:transparent;border-radius:8px;min-height:40px;padding:4px 10px;font-weight:800}
+.board{overflow-x:auto;padding-bottom:8px;border:3px solid var(--ink);border-radius:16px;background:var(--card)}
+.sheet{display:grid;min-width:max-content}
+.sheet>div{border-right:2px solid var(--line);border-bottom:1px solid var(--line);padding:5px 10px;min-width:0}
+.sheet>.tc{background:var(--dark);color:#FFF4E0;font-weight:800;font-size:13px;white-space:nowrap;border-right:3px solid var(--ink)}
+.sheet>.hd{border-bottom:3px solid var(--ink);padding:10px 12px}
+.sheet>.hd.tc{display:flex;flex-direction:column;justify-content:flex-end}
+.hd.cur{background:var(--die);color:#fff}
+.cell.cur{background:light-dark(#FDE9E3,#2E1F22)}
+.nick{font-family:"Permanent Marker",cursive;font-size:20px;line-height:1.1;overflow-wrap:anywhere}
+.pname{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+.tot{font-size:clamp(26px,3vw,34px);line-height:1.1;margin-top:6px}
+.xt{font-weight:800;font-size:14px}
+.xt b{color:var(--red)}.hd.cur .xt b{color:var(--gold)}
+.rank{float:right;font-family:Bungee,sans-serif;font-size:13px;border:2px solid currentColor;border-radius:999px;padding:0 8px;margin-left:6px}
+.cell{font-weight:800;font-size:15px;line-height:1.35}
+.cell.bad .m{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1px}
+.cell .x{white-space:nowrap;margin-left:6px;font-size:13px}
+.st{color:var(--red)}
+.sheet>.hb{background:var(--gold);color:var(--dark);font-family:Bungee,sans-serif;font-size:15px;border-block:3px solid var(--dark)}
+.sheet>.fb{background:var(--dark);color:#FFF4E0;font-family:Bungee,sans-serif;font-size:16px}
+.empty{color:var(--soft);font-weight:500;font-size:14px}
+.foot{font-size:13px;color:var(--soft)}
+</style>
+<main class="main">
+  <div class="banners" id="banners" aria-live="polite"></div>
+  <div class="board" id="board" aria-label="Scoreboard"></div>
+  <p class="foot" id="foot">Anyone with this link can watch live; only the signed-in scorekeeper can log turns. One row per round, like the paper sheet. ★ = 1 X, shown next to what earned it (IN for entering the game, 2P, ZIG, ALE, ALO, 2-4-6, 246S, DOOM, YAT, SOC, SYM). Crossed-out rows are lost turns. Half-time and final rows show score (total X’s). TIME is when each round started.</p>
+</main>
+</div>
+
+<style>
+.modal{position:fixed;inset:0;background:rgba(17,15,26,.6);display:none;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow:auto;z-index:10}
+.modal.open{display:flex}
+.dlg{background:var(--bg);border:3px solid var(--ink);border-radius:18px;padding:18px;width:min(560px,100%)}
+.dlg h2{margin:0 0 12px;font-family:Bungee,sans-serif;font-weight:400;font-size:22px}
+.f{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;font-size:14px;font-weight:700}
+.f input,.prow input{border:2px solid var(--ink);border-radius:8px;background:var(--card);padding:8px 10px;min-height:44px;font-size:16px}
+.prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) 44px 44px;gap:6px;margin-bottom:6px}
+.prow button,.dbtn{border:2px solid var(--ink);border-radius:8px;background:var(--card);min-height:44px;font-weight:800}
+.drow{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:14px}
+.dbtn{padding:8px 14px}.dbtn.go{background:var(--die);color:#fff}
+</style>
+<div class="modal" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupT">
+  <div class="dlg">
+    <h2 id="setupT">Players &amp; setup</h2>
+    <label class="f">Game name<input id="sName" maxlength="60"></label>
+    <label class="f">Date<input id="sDate" maxlength="30"></label>
+    <div class="f">Players, in rolling order (name · nickname)</div>
+    <div id="sPlayers"></div>
+    <button class="dbtn" type="button" id="sAdd">+ Add player</button>
+    <p class="foot">Changing players mid-game keeps every logged turn. Removing a player hides their column.</p>
+    <div class="drow"><button class="dbtn" type="button" id="sCancel">Cancel</button><button class="dbtn go" type="button" id="sSave">Save setup</button></div>
+  </div>
+</div>
+<div class="modal" id="pickRule" role="dialog" aria-modal="true" aria-labelledby="prT">
+  <div class="dlg" style="border-color:var(--die);box-shadow:8px 8px 0 var(--die)">
+    <h2 id="prT">Pick a Special Rule</h2>
+    <p id="prMsg" style="margin:0 0 12px;font-size:17px"></p>
+    <div id="prOpts" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px"></div>
+    <div class="drow"><button class="dbtn" type="button" id="prLater">Decide later</button></div>
+  </div>
+</div>
+<div class="modal" id="endDlg" role="dialog" aria-modal="true" aria-labelledby="eT">
+  <div class="dlg">
+    <h2 id="eT">End the game?</h2>
+    <p>This locks the scoreboard, adds the FINAL row and saves a PDF of the whole sheet. Highest score wins. You can still undo the last turn to keep playing.</p>
+    <div class="drow"><button class="dbtn" type="button" id="eNo">Keep playing</button><button class="dbtn go" type="button" id="eYes">End game &amp; download PDF</button></div>
+  </div>
+</div>
+<div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cT">
+  <div class="dlg">
+    <h2 id="cT">Start a new game?</h2>
+    <p>This clears every turn and the special-rule picks. Players and the game name stay.</p>
+    <div class="drow"><button class="dbtn" type="button" id="cNo">Keep playing</button><button class="dbtn go" type="button" id="cYes">New game</button></div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const KEY='bungle-gh-v1', DOC='games/current';
+const RULES=['2 Pair','Ziggety','Parlay','Parlay + Same Die','Parlay + Munson','246 Save','Evil Doom'];
+const XS=[
+  {k:'p2',l:'2 Pair',c:'2P',s:1,r:'2 Pair'},{k:'zig',l:'Ziggety',c:'ZIG',s:1,r:'Ziggety'},
+  {k:'ale',l:'All Even',c:'ALE',s:1},{k:'alo',l:'All Odd',c:'ALO',s:1},
+  {k:'t246',l:'2·4·6 + 2 scoring',c:'2-4-6',s:1},
+  {k:'save',l:'246 Save',c:'246S',s:1,r:'246 Save'},{k:'doom',l:'Evil Doom',c:'DOOM',s:6,r:'Evil Doom',n:'6 X’s each'},
+  {k:'yat',l:'Yahtzee',c:'YAT',s:1},
+  {k:'ent',l:'Entered the game',c:'IN',s:1,hide:1},{k:'soc',l:'Social',c:'SOC',s:1,hide:1},{k:'sym',l:'Sympathy',c:'SYM',s:1,hide:1}];
+const BON={soc:'SOC',sym:'SYM'};
+const ACTS=[['zonk','ZONK'],['bloadz','BLOADZ'],['sav','SAVANNAH'],['spaz','SPAZ'],['name','NAME SPAZ'],['spaced','SPACE’D']];
+const ACT={...Object.fromEntries(ACTS),skip:'LOST TURN'};
+const SLOTS=[['r3','1st to 3,000'],['r5','1st to 5,000','Halftime'],['r8','1st to 8,000'],['l3','Last to 3,000']];
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number(n).toLocaleString('en-US');
+const today=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const blank=()=>({v:1,name:'Game Night ZONK',date:today(),players:[1,2,3,4].map(i=>({id:'p'+i,name:'Player '+i,nick:''})),rules:{r3:'',r5:'',r8:'',l3:''},quick:false,social:{},bonus:[],turns:[]});
+
+let state=null, mode='loading', ref=null, fbUser=null;
+let draft={mode:'turn',pts:'',act:'',xs:{}}, lastCur=null;
+
+/* ---------- derived game state ---------- */
+function calc(st){
+  const P=st.players.map(p=>({...p,total:0,x:0,log:[],c3:false}));
+  const by=Object.fromEntries(P.map(p=>[p.id,p]));
+  const ms={}, cross3=[]; let half=-1;
+  const ev=[...st.turns.map(t=>({t,at:t.at||0})),...(st.bonus||[]).map(b=>({b,at:b.at||0}))].sort((a,b)=>a.at-b.at);
+  ev.forEach(({t,b})=>{
+    if(b){const p=by[b.p];if(!p)return;p.x+=1;const e=p.log[p.log.length-1];if(e){e.bonus.push(b.k);e.x=p.x}return}
+    const p=by[t.p]; if(!p) return;
+    const xc=Object.values(t.xs||{}).reduce((a,b)=>a+(+b||0),0);
+    p.x+=xc;
+    if(t.kind==='score'){
+      p.total=t.total;
+      for(const m of [3000,5000,8000]) if(t.total>=m&&!ms[m]) ms[m]=p.id;
+      if(t.total>=3000&&!p.c3){p.c3=true;cross3.push(p.id)}
+      if(t.total>5000&&half<0) half=p.log.length;
+    }
+    p.log.push({t,xc,total:p.total,x:p.x,bonus:[]});
+  });
+  const n=P.length, done=st.turns.length;
+  const cur=n?P[done%n]:null, roundEnd=n>0&&done>0&&done%n===0;
+  if(n>1&&cross3.length===n) ms.l3=cross3[n-1];
+  const sorted=[...P].sort((a,b)=>b.total-a.total);
+  let winner=null, over=false;
+  if(roundEnd&&sorted[0]&&sorted[0].total>=10000){
+    if(n===1||sorted[0].total-sorted[1].total>200) winner=sorted[0]; else over=true;
+  }
+  if(st.ended&&!winner&&sorted[0]){winner=sorted[0];over=false}
+  const halfDone=half>=0&&P.every(p=>p.log.length>half);
+  return {P,by,ms,half,halfDone,cur,roundEnd,winner,over,sorted,round:n?Math.floor(done/n):0};
+}
+const activeRules=st=>st.quick?RULES:Object.values(st.rules).filter(Boolean);
+
+/* ---------- persistence ---------- */
+function setSync(){
+  const c=$('sync');
+  c.className='chip'+(mode==='live'?' live':mode==='view'?' view':'');
+  c.textContent=mode==='live'?'● Live — you are the scorekeeper':mode==='view'?'● Live view':mode==='local'?'Not connected — saved on this device only':'Connecting…';
+}
+function norm(st){
+  if(!st||typeof st!=='object') return null;
+  const o=JSON.parse(JSON.stringify(st)), arr=v=>Array.isArray(v)?v.filter(Boolean):v&&typeof v==='object'?Object.values(v):[];
+  o.players=arr(o.players);o.turns=arr(o.turns).map(t=>({...t,xs:t.xs||{}}));o.bonus=arr(o.bonus);
+  o.rules=Object.assign({r3:'',r5:'',r8:'',l3:''},o.rules||{});o.social=o.social||{};o.quick=!!o.quick;o.ended=!!o.ended;
+  return o;
+}
+function persist(){
+  if(mode==='live'&&ref){ref.set(state).catch(e=>{mode='view';setSync();render();note(/permission|denied/i.test(String(e&&e.message||e))?'That Google account isn’t set up as a scorekeeper.':'Couldn’t save — check your connection.')})}
+  else if(mode==='local'){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+}
+function commit(fn){
+  if(mode==='view'||mode==='loading'||!state) return;
+  const s=JSON.parse(JSON.stringify(state)); fn(s); s.updated=Date.now(); state=s; render(); persist();
+}
+function goLocal(){
+  if(mode!=='loading') return;
+  mode='local';
+  try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.players)state=norm(v)}catch(e){}
+  if(!state) state=blank();
+  setSync(); render();
+}
+
+/* ---------- render ---------- */
+function render(){
+  if(!state) return;
+  const g=calc(state);
+  $('gname').textContent=state.name||'Game night';
+  $('gdate').textContent=state.date||'';
+  renderBanners(g); renderBoard(g); renderRules(g);
+  const ro=mode==='view';
+  for(const id of ['undoBtn','setupBtn','newBtn','quick']) $(id).disabled=ro;
+  $('endBtn').textContent=state.ended||g.winner?'Download PDF':'End game';
+  $('endBtn').disabled=!state.turns.length;
+  $('undoBtn').disabled=ro||!state.turns.length;
+  const cid=g.cur?g.cur.id:null;
+  if(cid!==lastCur){lastCur=cid;draft={mode:draft.mode,pts:'',act:'',xs:{}};}
+  renderPanel(g); renderBonus(g);
+}
+function stars(n){return n<=0?'':n>5?'★×'+n:'★'.repeat(n)}
+function xtags(t,bonus){
+  const out=XS.filter(x=>t.xs&&t.xs[x.k]).map(x=>{const n=t.xs[x.k];return `<span class="x">${x.c}<span class="st">${x.k==='doom'?'★×'+n:'★'.repeat(n)}</span></span>`});
+  const bc={};bonus.forEach(k=>bc[k]=(bc[k]||0)+1);
+  for(const k in bc) out.push(`<span class="x">${BON[k]}<span class="st">${'★'.repeat(bc[k])}</span></span>`);
+  return out.join('');
+}
+const clock=ms=>ms?new Date(ms).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}).replace(' ','').toLowerCase():'';
+function renderBoard(g){
+  const b=$('board');
+  if(!g.P.length){b.innerHTML='<p class="empty" style="padding:12px">Add players in Players &amp; setup to start.</p>';return}
+  const rankOf=Object.fromEntries(g.sorted.map((p,i)=>[p.id,i+1]));
+  const anyScore=g.P.some(p=>p.total>0), n=g.P.length;
+  const curId=g.cur&&!g.winner?g.cur.id:null;
+  const rounds=Math.max(1,...g.P.map(p=>p.log.length));
+  const h=[`<div class="hd tc">TIME</div>`];
+  for(const p of g.P) h.push(`<div class="hd${p.id===curId?' cur':''}">${anyScore?`<span class="rank">#${rankOf[p.id]}</span>`:''}<div class="nick">${esc(p.nick||p.name)}</div>${p.nick?`<div class="pname">${esc(p.name)}</div>`:''}<div class="tot num">${fmt(p.total)}</div><div class="xt"><b>★ ${p.x}</b> X’s</div></div>`);
+  for(let r=0;r<rounds;r++){
+    const first=state.turns[r*n];
+    h.push(`<div class="tc">${first?esc(clock(first.at)):''}</div>`);
+    for(const p of g.P){
+      const e=p.log[r], cur=p.id===curId&&r===p.log.length?' cur':'';
+      if(!e){h.push(`<div class="cell${p.id===curId?' cur':''}">${r===0&&!p.log.length?'<span class="empty">—</span>':''}</div>`);continue}
+      const t=e.t, main=t.kind==='score'?fmt(t.total):esc(ACT[t.kind]||t.kind);
+      h.push(`<div class="cell${t.kind==='score'?'':' bad'}"><span class="m">${main}</span>${xtags(t,e.bonus)}</div>`);
+    }
+    if(g.halfDone&&r===g.half){
+      h.push(`<div class="tc hb" style="background:var(--gold);color:var(--dark)">HALF</div>`);
+      for(const p of g.P){const e=p.log[g.half];h.push(`<div class="hb">${e?fmt(e.total)+' ('+e.x+')':''}</div>`)}
+    }
+  }
+  if(curId){const p=g.by[curId];if(p.log.length>=rounds){h.push(`<div class="tc"></div>`);for(const q of g.P)h.push(`<div class="cell${q.id===curId?' cur':''}"></div>`)}}
+  if(g.winner){h.push(`<div class="tc fb">FINAL</div>`);for(const p of g.P)h.push(`<div class="fb">${fmt(p.total)} (${p.x})</div>`)}
+  b.innerHTML=`<div class="sheet" style="--n:${n};grid-template-columns:76px repeat(${n},minmax(170px,1fr))">${h.join('')}</div>`;
+}
+function renderBanners(g){
+  const out=[], ro=mode==='view';
+  const nm=id=>{const p=g.by[id];return p?(p.nick||p.name):''};
+  if(g.winner){
+    const mostX=Math.max(...g.P.map(p=>p.x)), total=g.winner.x===mostX&&g.P.filter(p=>p.x===mostX).length===1;
+    out.push(`<div class="ban win"><span class="num">${esc(nm(g.winner.id))} wins!</span><span>${fmt(g.winner.total)} points, ${g.winner.x} X’s${total?' — TOTAL WIN with the most X’s':''}</span></div>`);
+  } else if(g.over) out.push(`<div class="ban red">OVERTIME — someone hit 10,000 but nobody leads by more than 200. Keep rolling.</div>`);
+  if(!g.winner&&g.half>=0&&!g.halfDone) out.push(`<div class="ban">Someone stayed over 5,000 — HALFTIME once this round finishes.</div>`);
+  for(const [k,label] of SLOTS){
+    if(g.ms[k==='r3'?3000:k==='r5'?5000:k==='r8'?8000:'l3']&&!state.rules[k]&&!state.quick){
+      const who=g.ms[k==='r3'?3000:k==='r5'?5000:k==='r8'?8000:'l3'];
+      out.push(`<div class="ban">${esc(nm(who))} hit “${label}” — pick a Special Rule in the panel.</div>`);
+    }
+  }
+  const last=state.turns[state.turns.length-1];
+  if(last){
+    const p=g.by[last.p];
+    if(p){
+      const k=p.log.map(e=>e.t.kind), z=['zonk','bloadz','sav'], s=['spaz','name'];
+      const symGiven=(state.bonus||[]).some(b=>b.p===p.id&&b.k==='sym'&&b.at>=(last.at||0));
+      if(k.length>=4&&k.slice(-4).every(x=>z.includes(x))&&!symGiven) out.push(`<div class="ban red">${esc(nm(p.id))}: 4 Zonks in a row — Sympathy X!${ro?'':` <button type="button" data-sym="${esc(p.id)}">Award X</button>`}</div>`);
+      if(k.length>=3&&k.slice(-3).every(x=>s.includes(x))&&!symGiven) out.push(`<div class="ban red">${esc(nm(p.id))}: 3 Spazzes in a row — Sympathy X!${ro?'':` <button type="button" data-sym="${esc(p.id)}">Award X</button>`}</div>`);
+    }
+  }
+  if(g.roundEnd&&!state.social[g.round]){
+    const groups={};
+    for(const p of g.P) if(p.total>0)(groups[p.total]=groups[p.total]||[]).push(p);
+    for(const [tot,ps] of Object.entries(groups)) if(ps.length>1)
+      out.push(`<div class="ban">SOCIAL — ${ps.map(p=>esc(p.nick||p.name)).join(' & ')} tied at ${fmt(tot)}.${ro?'':` <button type="button" data-soc="${esc(tot)}">Award Social X’s</button>`}</div>`);
+  }
+  $('banners').innerHTML=out.join('');
+}
+function renderRules(g){
+  const opts=v=>['<option value="">— not picked —</option>',...RULES.map(r=>`<option${r===v?' selected':''}>${esc(r)}</option>`)].join('');
+  const nm=id=>{const p=g.by[id];return p?(p.nick||p.name):''};
+  $('rules').innerHTML=SLOTS.map(([k,l,sub])=>{
+    const who=g.ms[k==='r3'?3000:k==='r5'?5000:k==='r8'?8000:'l3'];
+    const due=who&&!state.rules[k]&&!state.quick;
+    return `<div class="rrow${due?' due':''}"><label for="rule-${k}">${l}<small>${who?'→ '+esc(nm(who)):(sub||'')}</small></label><select id="rule-${k}" data-slot="${k}"${mode==='view'||state.quick?' disabled':''}>${opts(state.rules[k])}</select></div>`;
+  }).join('');
+  $('quick').checked=!!state.quick;
+}
+function renderPanel(g){
+  const p=g.cur, ro=mode==='view'||!p||!!g.winner;
+  $('nowNick').textContent=g.winner?'Game over':p?(p.nick||p.name):'—';
+  $('nowSub').textContent=g.winner?'Start a new game when you’re ready.':p?(p.nick?p.name+' · ':'')+'at '+fmt(p.total)+(p.total===0?' — needs 350+ to get in':''):'';
+  if(document.activeElement!==$('pts')) $('pts').value=draft.pts;
+  $('acts').innerHTML=ACTS.map(([k,l])=>`<button type="button" data-act="${k}" aria-pressed="${draft.act===k}">${l}</button>`).join('');
+  const act=activeRules(state);
+  $('xs').innerHTML=XS.filter(x=>!x.hide&&(!x.r||act.includes(x.r))).map(x=>{
+    const v=draft.xs[x.k]||0;
+    return `<div class="xrow${v?' on':''}"><span>${esc(x.l)}${x.n?`<small>${x.n}</small>`:''}</span><button type="button" data-x="${x.k}" data-d="-1" aria-label="Remove ${esc(x.l)}">−</button><output>${v/(x.s)}</output><button type="button" data-x="${x.k}" data-d="1" aria-label="Add ${esc(x.l)}">+</button></div>`;
+  }).join('');
+  for(const el of $('entry').querySelectorAll('button,input')) el.disabled=ro;
+  validate(g);
+}
+function validate(g){
+  g=g||calc(state);
+  const p=g.cur, h=$('ptsHint'), btn=$('saveBtn');
+  let ok=false, msg='Type the points scored this turn, or pick what went wrong.', bad=false;
+  const xsum=Object.values(draft.xs).reduce((a,b)=>a+b,0);
+  if(!p||g.winner||mode==='view'){btn.disabled=true;h.textContent=mode==='view'?'View only — the scorekeeper logs turns.':'';return}
+  if(draft.act){ok=true;msg=ACT[draft.act]+' — turn points lost.'+(xsum?' X’s still count.':'')}
+  else if(draft.pts!==''){
+    const v=Math.round(+draft.pts), nt=p.total+v, gain=nt-p.total;
+    if(!isFinite(v)||v<=0){bad=true;msg='Enter a number above 0.'}
+    else if(nt%50){bad=true;msg='Scores go up in 50s.'}
+    else if(gain<=0){bad=true;msg='New total must be above '+fmt(p.total)+'.'}
+    else if(p.total===0&&gain<350){bad=true;msg='Needs 350+ in one turn to enter the game.'}
+    else{ok=true;msg='New total: '+fmt(p.total)+' + '+fmt(gain)+' = '+fmt(nt)+(nt>=10000?' — DREAMLAND!':'')+(!p.log.some(e=>e.t.kind==='score')?' — in the game! +1 X':'')}
+  } else if(xsum){msg='Add the score or pick a lost turn to save these X’s.'}
+  h.textContent=msg; h.className='hint'+(bad?' bad':''); btn.disabled=!ok;
+}
+
+/* ---------- events ---------- */
+$('pts').addEventListener('input',e=>{draft.pts=e.target.value;if(draft.pts!==''&&draft.act){draft.act='';for(const b of $('acts').children)b.setAttribute('aria-pressed','false')}validate()});
+$('pts').addEventListener('keydown',e=>{if(e.key==='Enter'&&!$('saveBtn').disabled)$('saveBtn').click()});
+$('acts').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;draft.act=draft.act===b.dataset.act?'':b.dataset.act;if(draft.act){draft.pts='';$('pts').value=''}renderPanel(calc(state))});
+$('xs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=XS.find(v=>v.k===b.dataset.x);draft.xs[x.k]=Math.max(0,(draft.xs[x.k]||0)+x.s*(+b.dataset.d));if(!draft.xs[x.k])delete draft.xs[x.k];renderPanel(calc(state))});
+$('saveBtn').onclick=()=>{
+  const g=calc(state), p=g.cur; if(!p) return;
+  const t={id:uid(),p:p.id,at:Date.now(),xs:{...draft.xs}};
+  if(draft.act) t.kind=draft.act;
+  else{const v=Math.round(+draft.pts);t.kind='score';t.total=p.total+v;if(!p.log.some(e=>e.t.kind==='score'))t.xs.ent=(t.xs.ent||0)+1}
+  draft={mode:draft.mode,pts:'',act:'',xs:{}};$('pts').value='';
+  const before=calc(state).ms;
+  commit(s=>s.turns.push(t));
+  const after=calc(state);
+  for(const [k,label] of SLOTS){const mk=MSK[k];if(!before[mk]&&after.ms[mk]&&!state.rules[k]&&!state.quick&&!ruleQ.some(q=>q.k===k))ruleQ.push({k,label,who:after.ms[mk]})}
+  if(ruleQ.length) showRuleQ(); else $('pts').focus();
+};
+const MSK={r3:3000,r5:5000,r8:8000,l3:'l3'};
+const ruleQ=[];
+function showRuleQ(){
+  const q=ruleQ[0]; if(!q){$('pickRule').classList.remove('open');return}
+  const g=calc(state), p=g.by[q.who], nm=p?(p.nick||p.name):'Someone';
+  const taken=Object.values(state.rules).filter(Boolean), parlay=taken.some(r=>r.startsWith('Parlay'));
+  const opts=RULES.filter(r=>!taken.includes(r)&&!(parlay&&r.startsWith('Parlay')));
+  $('prT').textContent=(q.k==='l3'?'Last to 3,000':q.label)+'!';
+  $('prMsg').textContent=nm+(q.k==='l3'?' is the last player across 3,000':q.k==='r5'?' is first to 5,000 — Halftime is coming':' is '+q.label.toLowerCase())+'. '+nm+' picks a Special Rule to add:';
+  $('prOpts').innerHTML=opts.map(r=>`<button class="dbtn go" type="button" data-rule="${esc(r)}" style="min-height:52px;font-size:16px">${esc(r)}</button>`).join('')||'<p>Every rule is already in play.</p>';
+  $('pickRule').classList.add('open');
+  const f=$('prOpts').querySelector('button'); if(f) f.focus();
+}
+$('prOpts').addEventListener('click',e=>{const b=e.target.closest('[data-rule]');if(!b)return;const q=ruleQ.shift();commit(s=>{s.rules[q.k]=b.dataset.rule});showRuleQ()});
+$('prLater').onclick=()=>{ruleQ.shift();showRuleQ()};
+$('undoBtn').onclick=()=>commit(s=>{s.ended=false;const t=s.turns.pop();if(t&&s.bonus)s.bonus=s.bonus.filter(b=>b.at<(t.at||0));if(t&&s.social){for(const k in s.social)if(+k>=Math.floor(s.turns.length/Math.max(1,s.players.length)))delete s.social[k]}});
+$('rules').addEventListener('change',e=>{const k=e.target.dataset.slot;if(k)commit(s=>{s.rules[k]=e.target.value})});
+$('quick').onchange=e=>commit(s=>{s.quick=e.target.checked});
+$('banners').addEventListener('click',e=>{
+  const sym=e.target.closest('[data-sym]'), soc=e.target.closest('[data-soc]');
+  if(sym)giveBonus([sym.dataset.sym],'sym');
+  if(soc){const g=calc(state), tot=+soc.dataset.soc, ids=g.P.filter(p=>p.total===tot).map(p=>p.id);
+    giveBonus(ids,'soc',g.round)}
+});
+
+let pick=new Set();
+function renderBonus(g){
+  const ro=mode==='view';
+  for(const id of [...pick]) if(!g.by[id]) pick.delete(id);
+  $('bonusPick').innerHTML=g.P.map(p=>`<button type="button" data-pick="${esc(p.id)}" aria-pressed="${pick.has(p.id)}"${ro?' disabled':''}>${esc(p.nick||p.name)}</button>`).join('');
+  for(const b of document.querySelectorAll('[data-give]')) b.disabled=ro||!pick.size;
+}
+function giveBonus(ids,k,round){
+  const at=Date.now(), g=calc(state);
+  commit(s=>{s.bonus=s.bonus||[];ids.forEach((id,i)=>s.bonus.push({id:uid(),p:id,k,at:at+i}));if(round!=null){s.social=s.social||{};s.social[round]=true}});
+  $('bonusHint').textContent=(k==='soc'?'Social':'Sympathy')+' X to '+ids.map(id=>{const p=g.by[id];return p?(p.nick||p.name):''}).join(', ')+'.';
+}
+$('bonusPick').addEventListener('click',e=>{const b=e.target.closest('[data-pick]');if(!b)return;const id=b.dataset.pick;pick.has(id)?pick.delete(id):pick.add(id);renderBonus(calc(state))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-give]');if(!b||!pick.size)return;giveBonus([...pick],b.dataset.give);pick.clear();renderBonus(calc(state))});
+
+/* TV view, remembered per screen */
+function setTV(on){document.body.classList.toggle('tv',on);$('tvBtn').setAttribute('aria-pressed',on);$('tvBtn').textContent=on?'Show controls':'TV view';try{localStorage.setItem(KEY+'-tv',on?'1':'')}catch(e){}}
+$('tvBtn').onclick=()=>setTV(!document.body.classList.contains('tv'));
+try{if(localStorage.getItem(KEY+'-tv')==='1')setTV(true)}catch(e){}
+
+/* ---------- end game + PDF ---------- */
+let pdfLib=null;
+function loadPDF(){return pdfLib||(pdfLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej(new Error('no jspdf'));sc.onerror=()=>{pdfLib=null;rej(new Error('load'))};document.head.appendChild(sc)}))}
+function note(msg){$('ptsHint').textContent=msg;const b=document.createElement('div');b.className='ban';b.textContent=msg;$('banners').prepend(b);setTimeout(()=>b.remove(),8000)}
+async function buildPDF(){
+  const JsPDF=await loadPDF(), g=calc(state);
+  const doc=new JsPDF({orientation:'landscape',unit:'pt',format:'letter'});
+  const W=792,H=612,M=28,RED=[200,50,28],INK=[17,15,26],GOLD=[245,184,46],CREAM=[255,244,224],SOFT=[96,90,108],LINE=[225,212,186];
+  const n=g.P.length, TW=56, CW=(W-2*M-TW)/n;
+  const clean=t=>String(t??'').replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[^\x20-\x7E -ÿ]/g,'');
+  const die=(x,y,sz)=>{doc.setFillColor(...RED);doc.setDrawColor(...CREAM);doc.setLineWidth(1.5);doc.roundedRect(x,y,sz,sz,4,4,'FD');doc.setFillColor(255,255,255);for(const [a,b] of [[.27,.27],[.73,.27],[.5,.5],[.27,.73],[.73,.73]])doc.circle(x+a*sz,y+b*sz,sz*.09,'F')};
+  const star=(cx,cy,r)=>{const pts=[];for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;pts.push([cx+rr*Math.cos(a),cy+rr*Math.sin(a)])}const d=[];for(let i=1;i<pts.length;i++)d.push([pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]]);doc.setFillColor(...RED);doc.lines(d,pts[0][0],pts[0][1],[1,1],'F',true)};
+  let y=0, pageNo=0;
+  const top=()=>{
+    if(pageNo++)doc.addPage();
+    doc.setFillColor(...CREAM);doc.rect(0,0,W,H,'F');doc.setFillColor(...INK);doc.rect(0,0,W,48,'F');doc.setFillColor(...GOLD);doc.rect(0,48,W,5,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(26);doc.setTextColor(...RED);doc.text('BUN',M,33);let x=M+doc.getTextWidth('BUN');doc.setTextColor(...CREAM);doc.text('GLE',x,33);x+=doc.getTextWidth('GLE')+8;
+    die(x,12,24);x+=34;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('a zonk dice game',x,30);
+    doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(clean(state.name||'Game night'),W-M,23,{align:'right'});
+    doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(clean((state.date?state.date+'  |  ':'')+'Final scoreboard'+(pageNo>1?'  |  page '+pageNo:'')),W-M,38,{align:'right'});
+    y=66;
+  };
+  const colX=i=>M+TW+i*CW;
+  const grid=(y0,h)=>{doc.setDrawColor(...LINE);doc.setLineWidth(.6);for(let i=0;i<=n;i++)doc.line(colX(i),y0,colX(i),y0+h);doc.line(M,y0+h,W-M,y0+h)};
+  const head=()=>{
+    const h=50;doc.setFillColor(...INK);doc.rect(M,y,TW,h,'F');doc.setTextColor(...CREAM);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('TIME',M+6,y+h-8);
+    g.P.forEach((p,i)=>{const x=colX(i)+6, win=g.winner&&g.winner.id===p.id;
+      if(win){doc.setFillColor(...RED);doc.rect(colX(i),y,CW,h,'F')}
+      doc.setTextColor(...(win?[255,255,255]:INK));doc.setFont('helvetica','bold');doc.setFontSize(11);
+      doc.text(doc.splitTextToSize(clean(p.nick||p.name),CW-12)[0],x,y+13);
+      doc.setFontSize(7);doc.text(clean(p.nick?p.name.toUpperCase():''),x,y+22);
+      doc.setFontSize(15);doc.text(fmt(p.total),x,y+40);const tx=x+doc.getTextWidth(fmt(p.total))+8;
+      star(tx+4,y+36,4.5);doc.setFontSize(9);doc.text(p.x+" X's",tx+11,y+39);});
+    doc.setDrawColor(...INK);doc.setLineWidth(1.5);doc.line(M,y+h,W-M,y+h);y+=h;
+  };
+  // tokens: {t,font,size,color,strike} or {star:1} ; wrap within width
+  const layout=(toks,w)=>{const lines=[[]];let lw=0;for(const k of toks){doc.setFont('helvetica',k.bold?'bold':'normal');doc.setFontSize(k.size||9);const tw=k.star?8:doc.getTextWidth(k.t)+(k.sp||0);if(lw+tw>w&&lines[lines.length-1].length){lines.push([]);lw=0}lines[lines.length-1].push({...k,w:tw});lw+=tw}return lines};
+  const drawLines=(lines,x,y0)=>{lines.forEach((ln,li)=>{let cx=x;const by=y0+11+li*12;for(const k of ln){if(k.star){star(cx+4,by-3,3.6);cx+=k.w;continue}doc.setFont('helvetica',k.bold?'bold':'normal');doc.setFontSize(k.size||9);doc.setTextColor(...(k.color||INK));doc.text(k.t,cx,by);if(k.strike){doc.setDrawColor(...SOFT);doc.setLineWidth(.7);doc.line(cx,by-3,cx+doc.getTextWidth(k.t),by-3)}cx+=k.w}})};
+  const toks=e=>{const t=e.t,out=[];const bad=t.kind!=='score';out.push({t:bad?clean(ACT[t.kind]||t.kind):fmt(t.total),bold:true,size:10,color:bad?SOFT:INK,strike:bad,sp:5});
+    for(const x of XS){const c=t.xs&&t.xs[x.k];if(!c)continue;out.push({t:x.c,bold:true,size:7,color:SOFT,sp:1});if(x.k==='doom'){out.push({star:1});out.push({t:'x'+c,bold:true,size:7,color:RED,sp:4})}else{for(let i=0;i<c;i++)out.push({star:1});out.push({t:'',sp:4})}}
+    const bc={};e.bonus.forEach(k=>bc[k]=(bc[k]||0)+1);for(const k in bc){out.push({t:BON[k],bold:true,size:7,color:SOFT,sp:1});for(let i=0;i<bc[k];i++)out.push({star:1});out.push({t:'',sp:4})}
+    return out};
+  const band=(label,vals,fill,txt)=>{if(y+18>H-M){top();head()}doc.setFillColor(...fill);doc.rect(M,y,W-2*M,18,'F');doc.setTextColor(...txt);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.text(label,M+6,y+12.5);vals.forEach((v,i)=>doc.text(v,colX(i)+6,y+12.5));y+=18};
+  top();
+  // standings
+  doc.setTextColor(...INK);doc.setFont('helvetica','bold');doc.setFontSize(11);
+  const mostX=Math.max(...g.P.map(p=>p.x)), tot=g.winner&&g.winner.x===mostX&&g.P.filter(p=>p.x===mostX).length===1;
+  if(g.winner)doc.text(clean((g.winner.nick||g.winner.name)+' wins with '+fmt(g.winner.total)+' points and '+g.winner.x+" X's"+(tot?' - TOTAL WIN!':'')),M,y+4);
+  doc.setFont('helvetica','normal');doc.setFontSize(9);
+  doc.text(clean(g.sorted.map((p,i)=>(i+1)+'. '+(p.nick||p.name)+'  '+fmt(p.total)+' ('+p.x+')').join('     ')),M,y+18,{maxWidth:W-2*M});
+  const rl=SLOTS.map(([k,l])=>l+': '+(state.quick?'all (Quick Play)':(state.rules[k]||'-'))).join('     ');
+  doc.setTextColor(...SOFT);doc.text(clean('Special rules  '+rl),M,y+31,{maxWidth:W-2*M});
+  y+=42;head();
+  const rounds=Math.max(1,...g.P.map(p=>p.log.length));
+  for(let r=0;r<rounds;r++){
+    const cells=g.P.map(p=>p.log[r]?layout(toks(p.log[r]),CW-12):[]);
+    const h=Math.max(16,...cells.map(c=>c.length*12+5));
+    if(y+h>H-M){top();head()}
+    if(r%2){doc.setFillColor(255,250,240);doc.rect(M+TW,y,W-2*M-TW,h,'F')}
+    doc.setFillColor(...INK);doc.rect(M,y,TW,h,'F');const first=state.turns[r*n];doc.setTextColor(...CREAM);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text(first?clock(first.at):'',M+6,y+11);
+    cells.forEach((c,i)=>drawLines(c,colX(i)+6,y));grid(y,h);y+=h;
+    if(g.halfDone&&r===g.half)band('HALF',g.P.map(p=>{const e=p.log[g.half];return e?fmt(e.total)+' ('+e.x+')':''}),GOLD,INK);
+  }
+  band('FINAL',g.P.map(p=>fmt(p.total)+' ('+p.x+')'),INK,CREAM);
+  if(y+20<H-M){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text("Each star = 1 X, next to what earned it (IN entered the game, 2P Two Pair, ZIG Ziggety, ALE/ALO All Even/Odd, 2-4-6, 246S 246 Save, DOOM Evil Doom, YAT Yahtzee, SOC Social, SYM Sympathy). Crossed-out rows are lost turns. ( ) = total X's.",M,y+14,{maxWidth:W-2*M})}
+  return doc.output('blob');
+}
+async function downloadPDF(){
+  const btn=$('endBtn');btn.disabled=true;const old=btn.textContent;btn.textContent='Making PDF…';
+  try{
+    const blob=await buildPDF();
+    const fname=('BUNGLE '+(state.name||'Game')+' '+(state.date||'')).replace(/[^A-Za-z0-9 _-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
+    const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+    note('Scoreboard PDF saved.');
+  }catch(e){
+    const c=e&&e.code;
+    if(c==='declined')note('PDF not saved.');else if(c==='rate_limited')note('A save is already waiting — try again in a moment.');
+    else if(c==='host_unavailable')note('This app can’t save files. Open the scoreboard in a browser or on a computer to save the PDF.');
+    else note('Couldn’t make the PDF ('+(c||e.message||'error')+'). Try again.');
+  }finally{btn.textContent=old;btn.disabled=!state.turns.length;render()}
+}
+$('endBtn').onclick=()=>{const g=calc(state);if(state.ended||g.winner||mode==='view')downloadPDF();else $('endDlg').classList.add('open')};
+$('eNo').onclick=()=>$('endDlg').classList.remove('open');
+$('eYes').onclick=()=>{$('endDlg').classList.remove('open');commit(s=>{s.ended=true});downloadPDF()};
+
+/* setup dialog */
+let sp=[];
+function drawPlayers(){
+  $('sPlayers').innerHTML=sp.map((p,i)=>`<div class="prow"><input aria-label="Player ${i+1} name" data-i="${i}" data-f="name" value="${esc(p.name)}" maxlength="24"><input aria-label="Player ${i+1} nickname" placeholder="Nickname" data-i="${i}" data-f="nick" value="${esc(p.nick)}" maxlength="40"><button type="button" data-up="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" data-rm="${i}" aria-label="Remove player">×</button></div>`).join('');
+}
+$('setupBtn').onclick=()=>{sp=state.players.map(p=>({...p}));$('sName').value=state.name||'';$('sDate').value=state.date||'';drawPlayers();$('setup').classList.add('open');$('sName').focus()};
+$('sPlayers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)sp[i][e.target.dataset.f]=e.target.value});
+$('sPlayers').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),r=e.target.closest('[data-rm]');if(u){const i=+u.dataset.up;[sp[i-1],sp[i]]=[sp[i],sp[i-1]];drawPlayers()}if(r){sp.splice(+r.dataset.rm,1);drawPlayers()}});
+$('sAdd').onclick=()=>{if(sp.length<12){sp.push({id:uid(),name:'Player '+(sp.length+1),nick:''});drawPlayers()}};
+$('sCancel').onclick=()=>$('setup').classList.remove('open');
+$('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(p=>({id:p.id,name:p.name.trim()||'Player',nick:p.nick.trim()}));commit(s=>{s.name=$('sName').value.trim();s.date=$('sDate').value.trim();s.players=ps});$('setup').classList.remove('open')};
+$('newBtn').onclick=()=>$('confirm').classList.add('open');
+$('cNo').onclick=()=>$('confirm').classList.remove('open');
+$('cYes').onclick=()=>{commit(s=>{s.turns=[];s.bonus=[];s.ended=false;s.rules={r3:'',r5:'',r8:'',l3:''};s.social={};s.date=today()});$('confirm').classList.remove('open')};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const m of document.querySelectorAll('.modal.open'))m.classList.remove('open');ruleQ.length=0}});
+
+/* ---------- start ---------- */
+setSync();
+const CFG=window.BUNGLE_FIREBASE;
+if(!CFG||!window.firebase){goLocal();note('Live sync isn’t set up yet — this board saves on this device only.')}
+else{
+  const timer=setTimeout(goLocal,12000);
+  firebase.initializeApp(CFG);
+  ref=firebase.database().ref(DOC);
+  const auth=firebase.auth();
+  $('authBtn').hidden=false;
+  $('authBtn').onclick=()=>{if(fbUser)auth.signOut();else auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>note('Sign-in didn’t finish: '+(e.code||e.message)))};
+  const pickMode=()=>{if(mode==='local')return;mode=fbUser?'live':'view';$('authBtn').textContent=fbUser?'Sign out':'Scorekeeper sign in';setSync();render()};
+  auth.onAuthStateChanged(u=>{fbUser=u;if(state)pickMode()});
+  ref.on('value',snap=>{
+    clearTimeout(timer);
+    if(mode==='local')return;
+    const v=norm(snap.val());
+    if(v)state=v;else if(!state)state=blank();
+    pickMode();
+  },err=>{clearTimeout(timer);goLocal();note('Couldn’t reach the live scoreboard ('+(err.code||err.message)+').')});
+}
+}
+</script>
+
+<style>
+/* sticky player headers when the board scrolls */
+.sheet>.hd{position:sticky;top:0;z-index:2;background:var(--card)}
+.sheet>.hd.cur{background:var(--die)}.sheet>.hd.tc{background:var(--dark);z-index:3}
+/* TV view: board only, bigger type */
+body.tv .side{display:none}
+body.tv .main{flex-basis:100%}
+body.tv .sheet{font-size:120%}
+body.tv .cell{font-size:clamp(15px,1.6vw,30px)}
+body.tv .cell .x{font-size:.75em}
+body.tv .nick{font-size:clamp(20px,2vw,38px)}
+body.tv .tot{font-size:clamp(28px,3.4vw,64px)}
+body.tv .xt,body.tv .sheet>.tc,body.tv .sheet>.hb,body.tv .sheet>.fb{font-size:clamp(14px,1.4vw,26px)}
+body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!important;min-width:0}
+#tvBtn[aria-pressed=true]{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+/* big screens */
+@media (min-width:1700px){body{zoom:1.25}}
+@media (min-width:2500px){body{zoom:1.7}}
+/* phones and tablets held sideways */
+@media (orientation:landscape) and (max-height:560px){
+  .top{padding:4px 10px;gap:6px 10px;flex-wrap:nowrap;border-bottom-width:4px;overflow-x:auto}
+  .logo{font-size:26px}.brand svg{width:24px;height:28px}.tagline,.game .gdate{display:none}
+  .game{flex:1 1 120px}.game .gname{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip{font-size:11px;padding:4px 8px;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+  .tbtn{min-height:36px;padding:4px 8px;font-size:13px;white-space:nowrap}
+  .wrap{flex-wrap:nowrap;height:calc(100dvh - 46px);padding:8px;gap:8px;align-items:stretch}
+  .side{flex:0 0 250px;max-width:250px;overflow-y:auto;gap:8px}
+  .main{min-height:0;overflow:hidden}
+  .board{flex:1;min-height:0;overflow:auto}
+  .card{padding:10px;border-width:2px}.card h2{font-size:15px;margin-bottom:6px}
+  .now{font-size:20px}.nowsub{margin-bottom:6px}
+  .scorein input{font-size:18px;min-height:40px}
+  .acts{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:8px}.acts button{min-height:36px}
+  .xs{grid-template-columns:minmax(0,1fr)}.xrow button{width:32px;height:32px}
+  .save{min-height:44px;font-size:16px;margin-top:10px}
+  .ban{padding:6px 10px;font-size:14px}
+  .sheet>div{padding:3px 8px}.sheet>.hd{padding:6px 8px}
+  .nick{font-size:16px}.tot{font-size:22px;margin-top:2px}.cell{font-size:13px}
+  .foot{display:none}
+  body.tv .side{display:none}
+}
+</style>
+</body>
+</html>
