@@ -146,7 +146,7 @@ button{cursor:pointer}
 .xt b{color:var(--red)}.hd.cur .xt b{color:var(--gold)}
 .rank{float:right;font-family:Bungee,sans-serif;font-size:13px;border:2px solid currentColor;border-radius:999px;padding:0 8px;margin-left:6px}
 .cell{font-weight:800;font-size:15px;line-height:1.35}
-.cell.bad .m{color:var(--soft);text-decoration:line-through;text-decoration-thickness:1px}
+.cell.bad .m{color:var(--ink)}
 .cell .x{white-space:nowrap;margin-left:6px;font-size:13px}
 .st{color:var(--red)}
 .sheet>.hb{background:var(--gold);color:var(--dark);font-family:Bungee,sans-serif;font-size:15px;border-block:3px solid var(--dark)}
@@ -157,7 +157,7 @@ button{cursor:pointer}
 <main class="main">
   <div class="banners" id="banners" aria-live="polite"></div>
   <div class="board" id="board" aria-label="Scoreboard"></div>
-  <p class="foot" id="foot">Anyone with this link can watch live; only the signed-in scorekeeper can log turns. One row per round, like the paper sheet. ★ = 1 X, shown next to what earned it (IN for entering the game, 2P, ZIG, ALE, ALO, 2-4-6, 246S, DOOM, YAT, SOC, SYM). Crossed-out rows are lost turns. Half-time and final rows show score (total X’s). TIME is when each round started.</p>
+  <p class="foot" id="foot">Anyone with this link can watch live; only the signed-in scorekeeper can log turns. One row per round, like the paper sheet. ★ = 1 X, shown next to what earned it (IN for entering the game, 2P, ZIG, ALE, ALO, 2-4-6, 246S, DOOM, YAT, SOC, SYM). Half-time and final rows show score (total X’s). TIME is when each round started.</p>
 </main>
 </div>
 
@@ -203,7 +203,7 @@ button{cursor:pointer}
 <div class="modal" id="confirm" role="dialog" aria-modal="true" aria-labelledby="cT">
   <div class="dlg">
     <h2 id="cT">Start a new game?</h2>
-    <p>This clears every turn and the special-rule picks. Players and the game name stay.</p>
+    <p>This clears everything: every turn, the players and nicknames, the game name and the special-rule picks. Then set up the new game in Players &amp; setup.</p>
     <div class="drow"><button class="dbtn" type="button" id="cNo">Keep playing</button><button class="dbtn go" type="button" id="cYes">New game</button></div>
   </div>
 </div>
@@ -305,6 +305,7 @@ function render(){
   const g=calc(state);
   $('gname').textContent=state.name||'Game night';
   $('gdate').textContent=state.date||'';
+  document.body.classList.toggle('ro',mode==='view');
   renderBanners(g); renderBoard(g); renderRules(g);
   const ro=mode==='view';
   for(const id of ['undoBtn','setupBtn','newBtn','quick']) $(id).disabled=ro;
@@ -524,7 +525,7 @@ async function buildPDF(){
   // tokens: {t,font,size,color,strike} or {star:1} ; wrap within width
   const layout=(toks,w)=>{const lines=[[]];let lw=0;for(const k of toks){doc.setFont('helvetica',k.bold?'bold':'normal');doc.setFontSize(k.size||9);const tw=k.star?8:doc.getTextWidth(k.t)+(k.sp||0);if(lw+tw>w&&lines[lines.length-1].length){lines.push([]);lw=0}lines[lines.length-1].push({...k,w:tw});lw+=tw}return lines};
   const drawLines=(lines,x,y0)=>{lines.forEach((ln,li)=>{let cx=x;const by=y0+11+li*12;for(const k of ln){if(k.star){star(cx+4,by-3,3.6);cx+=k.w;continue}doc.setFont('helvetica',k.bold?'bold':'normal');doc.setFontSize(k.size||9);doc.setTextColor(...(k.color||INK));doc.text(k.t,cx,by);if(k.strike){doc.setDrawColor(...SOFT);doc.setLineWidth(.7);doc.line(cx,by-3,cx+doc.getTextWidth(k.t),by-3)}cx+=k.w}})};
-  const toks=e=>{const t=e.t,out=[];const bad=t.kind!=='score';out.push({t:bad?clean(ACT[t.kind]||t.kind):fmt(t.total),bold:true,size:10,color:bad?SOFT:INK,strike:bad,sp:5});
+  const toks=e=>{const t=e.t,out=[];const bad=t.kind!=='score';out.push({t:bad?clean(ACT[t.kind]||t.kind):fmt(t.total),bold:true,size:10,color:INK,strike:false,sp:5});
     for(const x of XS){const c=t.xs&&t.xs[x.k];if(!c)continue;out.push({t:x.c,bold:true,size:7,color:SOFT,sp:1});if(x.k==='doom'){out.push({star:1});out.push({t:'x'+c,bold:true,size:7,color:RED,sp:4})}else{for(let i=0;i<c;i++)out.push({star:1});out.push({t:'',sp:4})}}
     const bc={};e.bonus.forEach(k=>bc[k]=(bc[k]||0)+1);for(const k in bc){out.push({t:BON[k],bold:true,size:7,color:SOFT,sp:1});for(let i=0;i<bc[k];i++)out.push({star:1});out.push({t:'',sp:4})}
     return out};
@@ -550,7 +551,7 @@ async function buildPDF(){
     if(g.halfDone&&r===g.half)band('HALF',g.P.map(p=>{const e=p.log[g.half];return e?fmt(e.total)+' ('+e.x+')':''}),GOLD,INK);
   }
   band('FINAL',g.P.map(p=>fmt(p.total)+' ('+p.x+')'),INK,CREAM);
-  if(y+20<H-M){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text("Each star = 1 X, next to what earned it (IN entered the game, 2P Two Pair, ZIG Ziggety, ALE/ALO All Even/Odd, 2-4-6, 246S 246 Save, DOOM Evil Doom, YAT Yahtzee, SOC Social, SYM Sympathy). Crossed-out rows are lost turns. ( ) = total X's.",M,y+14,{maxWidth:W-2*M})}
+  if(y+20<H-M){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text("Each star = 1 X, next to what earned it (IN entered the game, 2P Two Pair, ZIG Ziggety, ALE/ALO All Even/Odd, 2-4-6, 246S 246 Save, DOOM Evil Doom, YAT Yahtzee, SOC Social, SYM Sympathy). ( ) = total X's.",M,y+14,{maxWidth:W-2*M})}
   return doc.output('blob');
 }
 async function downloadPDF(){
@@ -584,7 +585,7 @@ $('sCancel').onclick=()=>$('setup').classList.remove('open');
 $('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(p=>({id:p.id,name:p.name.trim()||'Player',nick:p.nick.trim()}));commit(s=>{s.name=$('sName').value.trim();s.date=$('sDate').value.trim();s.players=ps});$('setup').classList.remove('open')};
 $('newBtn').onclick=()=>$('confirm').classList.add('open');
 $('cNo').onclick=()=>$('confirm').classList.remove('open');
-$('cYes').onclick=()=>{commit(s=>{s.turns=[];s.bonus=[];s.ended=false;s.rules={r3:'',r5:'',r8:'',l3:''};s.social={};s.date=today()});$('confirm').classList.remove('open')};
+$('cYes').onclick=()=>{commit(s=>{const b=blank();for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const m of document.querySelectorAll('.modal.open'))m.classList.remove('open');ruleQ.length=0}});
 
 /* ---------- start ---------- */
@@ -651,6 +652,32 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
   .nick{font-size:16px}.tot{font-size:22px;margin-top:2px}.cell{font-size:13px}
   .foot{display:none}
   body.tv .side{display:none}
+}
+</style>
+<style>
+/* phones held upright: scoreboard near the top, roomy X rows, compact header */
+@media (max-width:700px){
+  .side{display:contents}
+  .side>.card{flex:1 1 100%;max-width:none}
+  #entry{order:1}
+  .main{order:2;flex-basis:100%}
+  .side>.card:not(#entry){order:3}
+  body.ro .main{order:0}
+  .xs{grid-template-columns:minmax(0,1fr)}
+  .brand{flex-wrap:wrap;row-gap:4px}
+  .logo{font-size:38px}
+  .top{gap:8px 10px;padding:10px 12px}
+  .top .tbtn{font-size:14px;padding:6px 10px;min-height:40px;flex:1 1 auto}
+  .top .chip{flex:1 1 100%;text-align:center;white-space:normal}
+  .wrap{padding:12px 10px 32px;gap:12px}
+}
+/* phones held sideways: header scrolls instead of squeezing */
+@media (orientation:landscape) and (max-height:560px){
+  .top .tbtn{flex:none;font-size:12px;padding:4px 8px;min-height:34px}
+  .top .chip{flex:none}
+  .logo{flex:none}
+  .brand{flex:none}
+  .game{flex:1 1 80px;min-width:0}
 }
 </style>
 </body>
