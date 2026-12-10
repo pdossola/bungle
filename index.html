@@ -234,7 +234,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
   </section>
   <div class="banners" id="banners" aria-live="polite"></div>
   <div class="board" id="board" aria-label="Scoreboard"></div>
-  <p class="foot" id="foot">Anyone with this link can watch live. Players Pablo has let in can roll their own dice on their turn; only the scorekeeper can edit the sheet. One row per round, like the paper sheet. ★ = 1 X, shown next to what earned it (IN for entering the game, 2P, ZIG, AE, AO, 2-4-6, 246S, DOOM, YAT, SOC, SYM). Half-time and final rows show score (total X’s). TIME is when each round started.</p>
+  <p class="foot" id="foot">Anyone with this link can watch live. Players Pablo has let in can roll their own dice on their turn; only the scorekeeper can edit the sheet. One row per round, like the paper sheet. ★ = 1 X, shown next to what earned it (IN for entering the game, 1K for every 1,000 crossed, 2P, ZIG, AE, AO, 2-4-6, 246S, DOOM, YAT, SOC, SYM). Half-time and final rows show score (total X’s). TIME is when each round started.</p>
 </main>
 </div>
 
@@ -308,7 +308,7 @@ const XS=[
   {k:'t246',l:'2·4·6 + 2 scoring',c:'2-4-6',s:1},
   {k:'save',l:'246 Save',c:'246S',s:1,r:'246 Save'},{k:'doom',l:'Evil Doom',c:'DOOM',s:6,r:'Evil Doom',n:'6 X’s each'},
   {k:'yat',l:'Yahtzee',c:'YAT',s:1},
-  {k:'ent',l:'Entered the game',c:'IN',s:1,hide:1},{k:'soc',l:'Social',c:'SOC',s:1,hide:1},{k:'sym',l:'Sympathy',c:'SYM',s:1,hide:1}];
+  {k:'ent',l:'Entered the game',c:'IN',s:1,hide:1},{k:'k1',l:'Crossed 1,000',c:'1K',s:1,hide:1},{k:'soc',l:'Social',c:'SOC',s:1,hide:1},{k:'sym',l:'Sympathy',c:'SYM',s:1,hide:1}];
 const BON={soc:'SOC',sym:'SYM'};
 const ACTS=[['zonk','ZONK'],['bloadz','BLOADZ'],['sav','SAVANNAH'],['spaz','SPAZ'],['name','NAME SPAZ'],['spaced','SPACE’D']];
 const ACT={...Object.fromEntries(ACTS),skip:'LOST TURN'};
@@ -523,7 +523,7 @@ $('saveBtn').onclick=()=>{
   const g=calc(state), p=g.cur; if(!p) return;
   const t={id:uid(),p:p.id,at:Date.now(),xs:{...draft.xs}};
   if(draft.act) t.kind=draft.act;
-  else{const v=Math.round(+draft.pts);t.kind='score';t.total=p.total+v;if(!p.log.some(e=>e.t.kind==='score'))t.xs.ent=(t.xs.ent||0)+1}
+  else{const v=Math.round(+draft.pts);t.kind='score';t.total=p.total+v;if(!p.log.some(e=>e.t.kind==='score'))t.xs.ent=(t.xs.ent||0)+1;const kx=Math.floor(t.total/1000)-Math.floor(p.total/1000);if(kx>0)t.xs.k1=(t.xs.k1||0)+kx;}
   draft={mode:draft.mode,pts:'',act:'',xs:{}};$('pts').value='';
   const before=calc(state).ms;
   commit(s=>s.turns.push(t));
@@ -640,7 +640,7 @@ async function buildPDF(){
     if(g.halfDone&&r===g.half)band('HALF',g.P.map(p=>{const e=p.log[g.half];return e?fmt(e.total)+' ('+e.x+')':''}),GOLD,INK);
   }
   band('FINAL',g.P.map(p=>fmt(p.total)+' ('+p.x+')'),INK,CREAM);
-  if(y+20<H-M){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text("Each star = 1 X, next to what earned it (IN entered the game, 2P Two Pair, ZIG Ziggety, ALE/ALO All Even/Odd, 2-4-6, 246S 246 Save, DOOM Evil Doom, YAT Yahtzee, SOC Social, SYM Sympathy). ( ) = total X's.",M,y+14,{maxWidth:W-2*M})}
+  if(y+20<H-M){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text("Each star = 1 X, next to what earned it (IN entered the game, 1K every 1,000 crossed, 2P Two Pair, ZIG Ziggety, ALE/ALO All Even/Odd, 2-4-6, 246S 246 Save, DOOM Evil Doom, YAT Yahtzee, SOC Social, SYM Sympathy). ( ) = total X's.",M,y+14,{maxWidth:W-2*M})}
   return doc.output('blob');
 }
 async function downloadPDF(){
@@ -904,7 +904,7 @@ function postTurn(kind,pts,T){
     if(s.turns.length!==n) return false;
     const g=calc(s), p=g.by[pid]; if(!p||!g.cur||g.cur.id!==pid) return false;
     const t={id:uid(),p:pid,at:Date.now(),xs:{...xs},src:'dice'};
-    if(kind==='score'){t.kind='score';t.total=p.total+pts;if(!p.log.some(e=>e.t.kind==='score'))t.xs.ent=(t.xs.ent||0)+1}
+    if(kind==='score'){t.kind='score';t.total=p.total+pts;if(!p.log.some(e=>e.t.kind==='score'))t.xs.ent=(t.xs.ent||0)+1;const kx=Math.floor(t.total/1000)-Math.floor(p.total/1000);if(kx>0)t.xs.k1=(t.xs.k1||0)+kx;}
     else t.kind=kind;
     const mu=(s.munson||[]).filter(x=>x!==pid);
     if(kind==='zonk'&&T&&T.munson) mu.push(pid);
