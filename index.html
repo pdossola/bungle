@@ -27,6 +27,7 @@ button{cursor:pointer}
 <style>
 /* ---------- online dice table ---------- */
 .dicecard{--ds:clamp(46px,13vw,78px);padding:14px}
+#dicecard[hidden]{display:none!important}
 .dicecard [hidden]{display:none!important}
 .dicecard.mine{box-shadow:0 0 0 4px var(--gold)}
 .dhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -262,6 +263,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
     <h2 id="setupT">Players &amp; setup</h2>
     <label class="f">Game name<input id="sName" maxlength="60" placeholder="e.g. Game Night ZONK"></label>
     <label class="f">Date<input id="sDate" maxlength="30"></label>
+    <label class="f" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="sDice" style="width:22px;height:22px"> Show the online dice table</label>
     <div class="f">Players, in rolling order (name · nickname)</div>
     <div id="sPlayers"></div>
     <button class="dbtn" type="button" id="sAdd">+ Add player</button>
@@ -664,12 +666,12 @@ let sp=[];
 function drawPlayers(){
   $('sPlayers').innerHTML=sp.map((p,i)=>`<div class="prow"><input aria-label="Player ${i+1} name" data-i="${i}" data-f="name" placeholder="Player ${i+1}" value="${esc(p.name)}" maxlength="24"><input aria-label="Player ${i+1} nickname" placeholder="Nickname" data-i="${i}" data-f="nick" value="${esc(p.nick)}" maxlength="40"><button type="button" data-up="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" data-rm="${i}" aria-label="Remove player">×</button></div>`).join('');
 }
-$('setupBtn').onclick=()=>{sp=state.players.map(p=>({...p}));$('sName').value=state.name||'';$('sDate').value=state.date||'';drawPlayers();$('setup').classList.add('open');$('sName').focus()};
+$('setupBtn').onclick=()=>{sp=state.players.map(p=>({...p}));$('sName').value=state.name||'';$('sDate').value=state.date||'';$('sDice').checked=!!state.diceOn;drawPlayers();$('setup').classList.add('open');$('sName').focus()};
 $('sPlayers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)sp[i][e.target.dataset.f]=e.target.value});
 $('sPlayers').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),r=e.target.closest('[data-rm]');if(u){const i=+u.dataset.up;[sp[i-1],sp[i]]=[sp[i],sp[i-1]];drawPlayers()}if(r){sp.splice(+r.dataset.rm,1);drawPlayers()}});
 $('sAdd').onclick=()=>{if(sp.length<12){sp.push({id:uid(),name:'Player '+(sp.length+1),nick:''});drawPlayers()}};
 $('sCancel').onclick=()=>$('setup').classList.remove('open');
-$('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(p=>({id:p.id,name:p.name.trim()||'Player',nick:p.nick.trim(),...(p.uid?{uid:p.uid}:{})}));commit(s=>{s.name=$('sName').value.trim();s.date=$('sDate').value.trim();if(ps.length)s.players=ps});$('setup').classList.remove('open')};
+$('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(p=>({id:p.id,name:p.name.trim()||'Player',nick:p.nick.trim(),...(p.uid?{uid:p.uid}:{})}));commit(s=>{s.name=$('sName').value.trim();s.date=$('sDate').value.trim();s.diceOn=$('sDice').checked;if(ps.length)s.players=ps});$('setup').classList.remove('open')};
 $('newBtn').onclick=()=>$('confirm').classList.add('open');
 $('cNo').onclick=()=>$('confirm').classList.remove('open');
 $('cYes').onclick=()=>{for(const k in ruleLater)delete ruleLater[k];commit(s=>{const b=blank();for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open');$('setupBtn').click()};
@@ -944,6 +946,7 @@ function spin(el,i,v,rid,j){
 }
 function renderDice(){
   if(!state||!$('dicecard')) return;
+  $('dicecard').hidden=!state.diceOn; if(!state.diceOn) return;
   buildDice();
   const c=diceCtx(), T=c.T, cur=c.cur, name=cur?(cur.nick||cur.name):'';
   const tid=T?T.p+':'+T.n:'';
