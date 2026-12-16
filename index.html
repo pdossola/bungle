@@ -113,6 +113,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
   <span class="chip" id="sync">Connecting…</span>
   <button class="tbtn" id="authBtn" type="button" hidden>Sign in</button>
   <button class="tbtn" id="undoBtn" type="button">Undo last turn</button>
+  <button class="tbtn" id="diceBtn" type="button" aria-pressed="false">🎲 Dice: Off</button>
   <button class="tbtn" id="setupBtn" type="button">Players &amp; setup</button>
   <button class="tbtn" id="newBtn" type="button">New game</button>
   <button class="tbtn" id="tvBtn" type="button" aria-pressed="false">TV view</button>
@@ -396,7 +397,8 @@ function render(){
   document.body.classList.toggle('ro',mode==='view');
   renderBanners(g); renderBoard(g); renderRules(g);
   const ro=mode==='view';
-  for(const id of ['undoBtn','setupBtn','newBtn','quick']) $(id).disabled=ro;
+  for(const id of ['undoBtn','setupBtn','newBtn','quick','diceBtn']) $(id).disabled=ro;
+  $('diceBtn').textContent='🎲 Dice: '+(state.diceOn?'On':'Off');$('diceBtn').setAttribute('aria-pressed',state.diceOn?'true':'false');
   $('endBtn').textContent=state.ended||g.winner?'Download PDF':'End game';
   $('endBtn').disabled=!state.turns.length;
   $('undoBtn').disabled=ro||!state.turns.length;
@@ -672,6 +674,7 @@ $('sPlayers').addEventListener('click',e=>{const u=e.target.closest('[data-up]')
 $('sAdd').onclick=()=>{if(sp.length<12){sp.push({id:uid(),name:'Player '+(sp.length+1),nick:''});drawPlayers()}};
 $('sCancel').onclick=()=>$('setup').classList.remove('open');
 $('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(p=>({id:p.id,name:p.name.trim()||'Player',nick:p.nick.trim(),...(p.uid?{uid:p.uid}:{})}));commit(s=>{s.name=$('sName').value.trim();s.date=$('sDate').value.trim();s.diceOn=$('sDice').checked;if(ps.length)s.players=ps});$('setup').classList.remove('open')};
+$('diceBtn').onclick=()=>commit(s=>{s.diceOn=!s.diceOn});
 $('newBtn').onclick=()=>$('confirm').classList.add('open');
 $('cNo').onclick=()=>$('confirm').classList.remove('open');
 $('cYes').onclick=()=>{for(const k in ruleLater)delete ruleLater[k];commit(s=>{const b=blank();for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open');$('setupBtn').click()};
