@@ -116,6 +116,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
   <button class="tbtn" id="diceBtn" type="button" aria-pressed="false">🎲 Dice: Off</button>
   <button class="tbtn" id="setupBtn" type="button">Players &amp; setup</button>
   <button class="tbtn" id="newBtn" type="button">New game</button>
+  <button class="tbtn" id="rulesBtn" type="button">📖 Rules</button>
   <button class="tbtn" id="tvBtn" type="button" aria-pressed="false">TV view</button>
   <button class="tbtn end" id="endBtn" type="button">End game</button>
 </header>
@@ -321,7 +322,7 @@ const today=()=>{const d=new Date();return d.toLocaleDateString('en-US',{month:'
 const uid=()=>Math.random().toString(36).slice(2,9);
 const blank=()=>({v:1,name:'',date:today(),players:[1,2,3,4].map(i=>({id:'p'+i,name:'',nick:''})),rules:{r3:'',r5:'',r8:'',l3:''},quick:false,social:{},bonus:[],turns:[]});
 
-let state=null, mode='loading', ref=null, fbUser=null;
+let state=null, mode='loading', ref=null, fbUser=null;window.__getState=()=>state;
 let draft={mode:'turn',pts:'',act:'',xs:{}}, lastCur=null;
 
 /* ---------- derived game state ---------- */
@@ -1176,5 +1177,151 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
   .game{flex:1 1 80px;min-width:0}
 }
 </style>
+<style>
+#rulesDlg .dlg{width:min(720px,100%);padding:0;overflow:hidden}
+#rulesDlg .rhead{position:sticky;top:0;background:var(--bg);border-bottom:2px solid var(--line);padding:14px 16px 10px;z-index:1}
+#rulesDlg .rhead h2{margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#rulesDlg .rnav{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+#rulesDlg .rnav button{flex:0 0 auto;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font:800 13px/1 inherit;padding:8px 12px;min-height:36px;cursor:pointer}
+#rulesDlg .rbody{padding:6px 16px 18px;max-height:calc(92vh - 120px);overflow:auto;line-height:1.45}
+#rulesDlg .rbody h3{font:18px Bungee,sans-serif;color:var(--red);margin:20px 0 6px;scroll-margin-top:8px}
+#rulesDlg .rbody h4{margin:12px 0 4px;font-size:15px}
+#rulesDlg .rbody p,#rulesDlg .rbody li{font-size:15px;margin:4px 0}
+#rulesDlg .rbody ol,#rulesDlg .rbody ul{padding-left:20px;margin:4px 0}
+#rulesDlg .rt{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0}
+#rulesDlg .rt td{border-bottom:1px solid var(--line);padding:6px 4px;vertical-align:top}
+#rulesDlg .rt td:last-child{text-align:right;font-weight:800;white-space:nowrap}
+#rulesDlg .rk{display:inline-block;font-weight:900;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 7px;margin-right:4px;font-size:13px}
+#rulesDlg .rnow{background:var(--card);border:2px solid var(--gold);border-radius:12px;padding:10px 12px;margin:12px 0 4px;font-size:15px}
+#rulesDlg .rnote{font-size:13px;color:var(--soft)}
+</style>
+<div class="modal" id="rulesDlg" role="dialog" aria-modal="true" aria-labelledby="rulesT">
+ <div class="dlg">
+  <div class="rhead">
+   <h2><span id="rulesT">BUNGLE Rules</span><button class="dbtn go" type="button" id="rulesClose">Close</button></h2>
+   <div class="rnav">
+    <button type="button" data-r="r-play">How to play</button>
+    <button type="button" data-r="r-score">Scoring</button>
+    <button type="button" data-r="r-manners">Zonk &amp; Spaz</button>
+    <button type="button" data-r="r-x">X’s</button>
+    <button type="button" data-r="r-special">Special rules</button>
+    <button type="button" data-r="r-win">Winning</button>
+    <button type="button" data-r="r-quick">Quick ref</button>
+   </div>
+  </div>
+  <div class="rbody" id="rulesBody">
+   <div class="rnow" id="rulesNow"></div>
+
+   <h3 id="r-play">How to Play</h3>
+   <p><b>Goal:</b> be first to bank 10,000 points and finish more than 200 ahead of everyone. Most X’s too = <b>TOTAL WIN</b>.</p>
+   <p><b>Who goes first:</b> everyone rolls one die. Highest picks first or last; play moves clockwise. (Pro tip: pick last.)</p>
+   <h4>Your turn</h4>
+   <ol>
+    <li>Roll all 5 dice at once.</li>
+    <li>Set aside at least one scoring die. Leave it on the table and pick up the rest one at a time.</li>
+    <li>Stay to bank your points, or roll the dice you picked up for more.</li>
+    <li>All 5 dice scoring? <b>Hot dice</b> — bank, pick up all five, and you must roll again.</li>
+    <li>No scoring dice? <b>ZONK</b> — turn over, that turn’s points are lost.</li>
+   </ol>
+   <p><b>Getting on the board:</b> you need 350 in a single turn to enter the game.</p>
+   <p><b>Playing remote:</b> one Scorekeeper for the night; roll on camera and call your score out loud before you pick up.</p>
+
+   <h3 id="r-score">Scoring</h3>
+   <p class="rnote">Only dice left on the table score. Combos only count in a single throw.</p>
+   <table class="rt">
+    <tr><td>Single 1</td><td>100</td></tr>
+    <tr><td>Single 5</td><td>50</td></tr>
+    <tr><td>Three of a kind</td><td>100 × number</td></tr>
+    <tr><td>Three 1s</td><td>1,000</td></tr>
+    <tr><td>4 or 5 of a kind — score 3 as a set + any extra 1s or 5s</td><td>e.g. five 1s = 1,200</td></tr>
+    <tr><td>Straight 1–5 (pick up all 5, keep rolling)</td><td>1,500</td></tr>
+    <tr><td>Straight 2–6 (pick up all 5, keep rolling)</td><td>1,500</td></tr>
+   </table>
+   <p><b>Example:</b> roll 1·5·2·3·6 → keep the 1 (100). Roll 4: 5·5·5·2 → keep three 5s (600 total). Roll 1: a 1 → hot dice, 700 banked, roll all 5 again.</p>
+
+   <h3 id="r-manners">Mind Your Manners</h3>
+   <p><span class="rk">ZONK</span> nothing scored — turn ends, turn’s points lost.</p>
+   <p><span class="rk">BLOADZ</span> nothing scores on your first roll of the turn (all 5 dice).</p>
+   <p><span class="rk">SAVANNAH</span> you had points this turn, rolled all 5 again, and nothing scored.</p>
+   <p><span class="rk">SPAZ</span> messing with the dice or the game. Ends your turn (and its points). Spaz during someone else’s turn and you lose your next turn. It’s a Spaz if you:</p>
+   <ul>
+    <li>Touch or bump other dice while picking yours up (one at a time!).</li>
+    <li>Roll into the dice you left on the table.</li>
+    <li>Roll a die off the board.</li>
+    <li>Touch or pick up dice when it’s not your turn.</li>
+    <li>Call a player by their “Govt. Name” (that’s a <b>NAME SPAZ</b>).</li>
+   </ul>
+   <p><span class="rk">SPACE’D</span> your turn and you’re missing or zoned out? Any two players count to 10 out loud together. Reach 10 before you notice and you lose that turn. Nobody can be SPACE’D during Halftime.</p>
+
+   <h3 id="r-x">Earning X’s</h3>
+   <p class="rnote">Golden rule: call it out loud, or it doesn’t count.</p>
+   <h4>Always rules (X only, no extra points)</h4>
+   <ul>
+    <li><b>All Even</b> — roll all 5 and every one is even.</li>
+    <li><b>All Odd</b> — roll all 5 and every one is odd.</li>
+    <li><b>2·4·6</b> — roll all 5: a 2, 4 and 6 plus two scoring dice (1s or 5s).</li>
+    <li><b>Yahtzee</b> — roll all 5 at once, all the same number.</li>
+    <li><b>Social</b> — end of a round, 2+ players with the same total each get an X.</li>
+    <li><b>Sympathy</b> — ZONK 4 turns in a row or SPAZ 3 turns in a row.</li>
+   </ul>
+   <p class="rnote">This scoreboard also marks <b>IN</b> when you enter the game and <b>1K</b> for every 1,000 crossed.</p>
+
+   <h3 id="r-special">Special Rules</h3>
+   <p>When a player stays on a milestone they pick one Special Rule to add: <b>1st to 3,000 · 1st to 5,000 (Halftime) · 1st to 8,000 · last to 3,000</b>. Only 3 or 4 ever make it in. Quick Play: all are on from the start.</p>
+   <ul>
+    <li><b>2 Pair</b> — roll 4 or 5 dice and get two different pairs. Call it, bank, pick up all dice, roll on. 5 of a kind counts too. 1 X each time, no limit.</li>
+    <li><b>Ziggety</b> — roll 5 dice and land one off a straight. Call it, pick up all dice and roll again — no points for that roll. 1 X, once per turn.</li>
+    <li><b>Parlay</b> — with 4 scoring dice down, roll the last die. Hit a 1 or 5 and double the other four; bank, pick up all, roll on.
+     <br><b>+ Same Die:</b> lands on the number it showed before? Safe — pick up all and roll on, no doubling.
+     <br><b>+ Munson:</b> miss both and you also lose your next turn.</li>
+    <li><b>246 Save</b> — roll 5 dice: a 2, 4 and 6 plus two scoring dice. Call it, bank, pick up all dice, keep rolling. 1 X, once per turn.</li>
+    <li><b>Evil Doom</b> — roll three 6s at once, then say “THANK YOU DOOM” six times out loud. 6 X’s. (Push-up variation: 6 push-ups.)</li>
+   </ul>
+
+   <h3 id="r-win">The Road to Dreamland</h3>
+   <ul>
+    <li><b>350</b> — enter the game.</li>
+    <li><b>3,000</b> — 1st and last here pick a Special Rule.</li>
+    <li><b>5,000</b> — Halftime. Once anyone stays above 5,000, Halftime is official after the last player in the round rolls.</li>
+    <li><b>8,000</b> — 1st here picks a Special Rule.</li>
+    <li><b>10,000</b> — Dreamland. The round still finishes; everyone gets their roll.</li>
+    <li><b>+200</b> — if anyone is within 200 of the leader, play on in Overtime until someone leads by more than 200.</li>
+   </ul>
+   <p><b>TOTAL WIN:</b> win on points <i>and</i> finish with the most X’s.</p>
+
+   <h3 id="r-quick">Quick Reference</h3>
+   <table class="rt">
+    <tr><td>1 / 5</td><td>100 / 50</td></tr>
+    <tr><td>Three of a kind</td><td>100 × number</td></tr>
+    <tr><td>Three 1s</td><td>1,000</td></tr>
+    <tr><td>Straight (then roll on)</td><td>1,500</td></tr>
+    <tr><td>Enter the game (one turn)</td><td>350</td></tr>
+    <tr><td>Win</td><td>10,000 + lead by 200+</td></tr>
+   </table>
+   <p>Keep 1+ scoring die every roll · Hot dice → must roll on · Zonk / Spaz → turn over, points lost · X’s: call it out loud.</p>
+   <p class="rnote">Grown-up house rule (21+, optional): some adult tables add a puff of cannabis per X. Know your limits, follow local laws, never drive after.</p>
+   <p style="text-align:center;font-weight:900;margin-top:16px">Be responsible. Have fun. Don’t be a SPAZ!</p>
+  </div>
+ </div>
+</div>
+<script>
+(function(){
+  const g=id=>document.getElementById(id), dlg=g('rulesDlg');
+  function fillNow(){
+    const st=window.__getState?window.__getState():null;
+    const el=g('rulesNow'); if(!st){el.hidden=true;return}
+    const R=st.rules||{}, lab={r3:'1st to 3K',r5:'Halftime',r8:'1st to 8K',l3:'Last to 3K'};
+    const on=Object.keys(lab).filter(k=>R[k]).map(k=>'<b>'+String(R[k]).replace(/[&<>]/g,'')+'</b> ('+lab[k]+')');
+    el.hidden=false;
+    el.innerHTML=st.quick?'<b>Quick Play:</b> all Special Rules are on tonight.':on.length?'<b>Special Rules in play tonight:</b> '+on.join(' · '):'<b>Special Rules in play tonight:</b> none yet — they’re picked at 3K, 5K, 8K and last to 3K.';
+  }
+  g('rulesBtn').onclick=()=>{fillNow();dlg.classList.add('open');g('rulesBody').scrollTop=0};
+  g('rulesClose').onclick=()=>dlg.classList.remove('open');
+  dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.classList.remove('open')});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')dlg.classList.remove('open')});
+  dlg.querySelectorAll('.rnav button').forEach(b=>b.onclick=()=>{const t=g(b.dataset.r);g('rulesBody').scrollTo({top:t.offsetTop-g('rulesBody').offsetTop,behavior:'smooth'})});
+})();
+</script>
+
 </body>
 </html>
