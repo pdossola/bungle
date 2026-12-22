@@ -269,7 +269,7 @@ body.tv .pts span.now{font-size:clamp(40px,5vw,90px)}
 </div>
 
 <style>
-.top{padding-top:max(10px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 12px);padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
 .tbtn.invite{background:var(--yellow);color:#1a1410}.tbtn.invite b{font-family:var(--sketch);font-weight:700;letter-spacing:.08em;font-size:16px}
 a.tbtn{text-decoration:none;display:inline-flex;align-items:center}
 .f.keep{flex-direction:row;align-items:center;gap:10px;margin-top:12px;color:var(--chalk)}.f.keep input{width:22px;height:22px}
@@ -653,5 +653,6 @@ else{
 }
 }
 </script>
+<style>@media (max-width:700px) and (orientation:portrait){.top{padding-top:calc(env(safe-area-inset-top,0px) + 32px)}}</style>
 </body>
 </html>
