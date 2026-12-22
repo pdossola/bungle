@@ -1,0 +1,17 @@
+{
+  "name": "Bungle Dice — a Zonk Dice Game",
+  "short_name": "Bungle Dice",
+  "description": "Play Bungle Dice with friends: online dice, live scoreboard and rules.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#110F1A",
+  "theme_color": "#110F1A",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
