@@ -1328,8 +1328,9 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
 
 <style>
 /* keep the header clear of the iPhone notch / status bar (wins over the phone layout rules) */
-.top{padding-top:max(12px,env(safe-area-inset-top))!important;padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
+.top{padding-top:calc(env(safe-area-inset-top,0px) + 14px)!important;padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
 @media (orientation:landscape) and (max-height:560px){.top{padding-top:max(4px,env(safe-area-inset-top))!important;padding-left:max(10px,env(safe-area-inset-left))!important;padding-right:max(10px,env(safe-area-inset-right))!important}}
+@media (max-width:700px) and (orientation:portrait){.top{padding-top:calc(env(safe-area-inset-top,0px) + 34px)!important}}
 </style>
 </body>
 </html>
