@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BUNGLE Live Scoreboard</title>
+<title>Bungle Dice — a Zonk Dice Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect x=%228%22 y=%228%22 width=%2284%22 height=%2284%22 rx=%2218%22 fill=%22%23C8321C%22/%3E%3Cg fill=%22%23fff%22%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%229%22/%3E%3Ccircle cx=%2270%22 cy=%2230%22 r=%229%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%229%22/%3E%3Ccircle cx=%2230%22 cy=%2270%22 r=%229%22/%3E%3Ccircle cx=%2270%22 cy=%2270%22 r=%229%22/%3E%3C/g%3E%3C/svg%3E">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=DM+Sans:opsz,wght@9..40,500;9..40,700;9..40,800&family=Permanent+Marker&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
@@ -22,6 +22,7 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .num{font-family:Bungee,Impact,sans-serif;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.logo .ldice{font-family:Bungee,Impact,sans-serif;font-size:.36em;-webkit-text-stroke:0;text-shadow:none;color:var(--gold);margin-left:.25em;letter-spacing:.08em;vertical-align:.9em}
 </style>
 
 <style>
@@ -106,10 +107,10 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
 .tbtn:disabled{opacity:.4;cursor:not-allowed}
 </style>
 <header class="top">
-  <div class="brand"><div class="logo" aria-label="BUNGLE">BUN<b>GLE</b></div>
+  <div class="brand"><div class="logo" aria-label="Bungle Dice">BUN<b>GLE</b><span class="ldice">DICE</span></div>
     <svg width="40" height="46" viewBox="0 0 96 110" style="transform:rotate(18deg)" aria-hidden="true"><rect x="6" y="6" width="76" height="76" rx="16" fill="#C8321C" stroke="#FFF4E0" stroke-width="6"/><path d="M26 82 v16 a5 5 0 0 0 10 0 v-16 Z M58 82 v24 a5 5 0 0 0 10 0 v-24 Z" fill="#C8321C"/><circle cx="26" cy="26" r="7" fill="#fff"/><circle cx="62" cy="26" r="7" fill="#fff"/><circle cx="44" cy="44" r="7" fill="#fff"/><circle cx="26" cy="62" r="7" fill="#fff"/><circle cx="62" cy="62" r="7" fill="#fff"/></svg>
-    <span class="tagline">a zonk dice game</span></div>
-  <div class="game"><div class="gname" id="gname">Game night</div><div class="gdate" id="gdate"></div></div>
+    <span class="tagline">a Zonk Dice Game</span></div>
+  <div class="game"><div class="gname" id="gname">Bungle Dice</div><div class="gdate" id="gdate"></div></div>
   <span class="chip" id="sync">Connecting…</span>
   <button class="tbtn" id="authBtn" type="button" hidden>Sign in</button>
   <button class="tbtn" id="undoBtn" type="button">Undo last turn</button>
@@ -393,7 +394,7 @@ function goLocal(){
 function render(){
   if(!state) return;
   const g=calc(state);
-  $('gname').textContent=state.name||'Game night';
+  $('gname').textContent=state.name||'Bungle Dice';
   $('gdate').textContent=state.date||'';
   document.body.classList.toggle('ro',mode==='view');
   renderBanners(g); renderBoard(g); renderRules(g);
@@ -596,8 +597,8 @@ async function buildPDF(){
     if(pageNo++)doc.addPage();
     doc.setFillColor(...CREAM);doc.rect(0,0,W,H,'F');doc.setFillColor(...INK);doc.rect(0,0,W,48,'F');doc.setFillColor(...GOLD);doc.rect(0,48,W,5,'F');
     doc.setFont('helvetica','bold');doc.setFontSize(26);doc.setTextColor(...RED);doc.text('BUN',M,33);let x=M+doc.getTextWidth('BUN');doc.setTextColor(...CREAM);doc.text('GLE',x,33);x+=doc.getTextWidth('GLE')+8;
-    die(x,12,24);x+=34;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('a zonk dice game',x,30);
-    doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(clean(state.name||'Game night'),W-M,23,{align:'right'});
+    die(x,12,24);x+=34;doc.setFont('helvetica','normal');doc.setFontSize(10);doc.text('a Zonk Dice Game',x,30);
+    doc.setFont('helvetica','bold');doc.setFontSize(14);doc.text(clean(state.name||'Bungle Dice'),W-M,23,{align:'right'});
     doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(clean((state.date?state.date+'  |  ':'')+'Final scoreboard'+(pageNo>1?'  |  page '+pageNo:'')),W-M,38,{align:'right'});
     y=66;
   };
@@ -650,7 +651,7 @@ async function downloadPDF(){
   const btn=$('endBtn');btn.disabled=true;const old=btn.textContent;btn.textContent='Making PDF…';
   try{
     const blob=await buildPDF();
-    const fname=('BUNGLE '+(state.name||'Game')+' '+(state.date||'')).replace(/[^A-Za-z0-9 _-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
+    const fname=('Bungle Dice '+(state.name||'Game')+' '+(state.date||'')).replace(/[^A-Za-z0-9 _-]/g,'').replace(/\s+/g,' ').trim()+'.pdf';
     const url=URL.createObjectURL(blob), a=document.createElement('a');a.href=url;a.download=fname;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
     note('Scoreboard PDF saved.');
   }catch(e){
