@@ -87,6 +87,19 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
 @media (orientation:landscape) and (max-height:560px){.dicecard{--ds:clamp(40px,9vh,56px)}.felt{min-height:calc(var(--ds) * 1.4);padding:8px 0 6px}.dlog{display:none}}
 @media (prefers-reduced-motion:reduce){.cube{transition:none}.dslot.hop{animation:none}.callx{animation:none}}
 </style>
+<style>
+.dreamban{margin:10px 0 0;padding:9px 14px;border-radius:12px;border:3px solid #110F1A;background:linear-gradient(90deg,#3b1d6e,#6a2fa0,#c08a1e,#6a2fa0,#3b1d6e);background-size:300% 100%;animation:dreamSlide 6s linear infinite;color:#FFF4E0;display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;box-shadow:4px 4px 0 #110F1A;text-align:center}
+.dreamban b{font-family:Bungee,sans-serif;font-weight:400;font-size:clamp(20px,5vw,28px);letter-spacing:.06em;color:#FFE08A;text-shadow:2px 2px 0 #110F1A}
+.dreamban span{font-weight:800;font-size:14px}
+.dicecard.dream .feltw{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#4b2a86,#26144f 65%,#140a2e);border-color:#c08a1e;box-shadow:inset 0 6px 22px rgba(0,0,0,.55),0 0 0 3px #FFE08A,0 0 24px rgba(255,224,138,.55)}
+.dicecard.dream .feltw::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 20%,#fff8,transparent),radial-gradient(2px 2px at 78% 14%,#fff9,transparent),radial-gradient(1.5px 1.5px at 40% 70%,#fff7,transparent),radial-gradient(2px 2px at 88% 62%,#ffe08a,transparent),radial-gradient(1.5px 1.5px at 25% 85%,#fff8,transparent),radial-gradient(2px 2px at 60% 35%,#ffe08a,transparent);animation:dreamTwinkle 3s ease-in-out infinite alternate}
+.dicecard.dream .feltw>*{position:relative}
+.dspark{position:absolute!important;color:#FFE08A;font-style:normal;pointer-events:none;text-shadow:0 0 8px #fff;opacity:0;animation:dreamSpark 1.4s ease-out forwards;z-index:3}
+@keyframes dreamSlide{to{background-position:300% 0}}
+@keyframes dreamTwinkle{from{opacity:.35}to{opacity:1}}
+@keyframes dreamSpark{0%{opacity:0;transform:scale(.3) rotate(0)}25%{opacity:1;transform:scale(1.2) rotate(40deg)}100%{opacity:0;transform:translateY(-34px) scale(.6) rotate(140deg)}}
+@media (prefers-reduced-motion:reduce){.dreamban,.dicecard.dream .feltw::before{animation:none}}
+</style>
 </head>
 <body>
 <style>
@@ -224,6 +237,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
 
   <section class="card dicecard" id="dicecard" aria-label="Dice table">
     <div class="dhead"><h2>🎲 Dice</h2><div id="dWho"></div><div class="dtot" id="dTot" hidden></div></div>
+    <div class="dreamban" id="dreamBan" hidden><b>✦ DREAMLAND ✦</b><span>+1 X every turn</span></div>
     <div class="seatbar" id="seatBar" hidden></div>
     <div class="feltw">
       <div class="kwrap" id="keptWrap" hidden><span>KEPT</span><div class="kept" id="kept"></div></div>
@@ -311,7 +325,7 @@ const XS=[
   {k:'t246',l:'2·4·6 + 2 scoring',c:'2-4-6',s:1},
   {k:'save',l:'246 Save',c:'246S',s:1,r:'246 Save'},{k:'doom',l:'Evil Doom',c:'DOOM',s:6,r:'Evil Doom',n:'6 X’s each'},
   {k:'yat',l:'Yahtzee',c:'YAT',s:1},
-  {k:'ent',l:'Entered the game',c:'IN',s:1,hide:1},{k:'k1',l:'Crossed 1,000',c:'1K',s:1,hide:1},{k:'soc',l:'Social',c:'SOC',s:1,hide:1},{k:'sym',l:'Sympathy',c:'SYM',s:1,hide:1}];
+  {k:'ent',l:'Entered the game',c:'IN',s:1,hide:1},{k:'k1',l:'Crossed 1,000',c:'1K',s:1,hide:1},{k:'dl',l:'Dreamland turn',c:'DL',s:1,hide:1},{k:'soc',l:'Social',c:'SOC',s:1,hide:1},{k:'sym',l:'Sympathy',c:'SYM',s:1,hide:1}];
 const BON={soc:'SOC',sym:'SYM'};
 const ACTS=[['zonk','ZONK'],['bloadz','BLOADZ'],['sav','SAVANNAH'],['spaz','SPAZ'],['name','NAME SPAZ'],['spaced','SPACE’D']];
 const ACT={...Object.fromEntries(ACTS),skip:'LOST TURN'};
@@ -528,6 +542,7 @@ $('saveBtn').onclick=()=>{
   const t={id:uid(),p:p.id,at:Date.now(),xs:{...draft.xs}};
   if(draft.act) t.kind=draft.act;
   else{const v=Math.round(+draft.pts);t.kind='score';t.total=p.total+v;if(!p.log.some(e=>e.t.kind==='score'))t.xs.ent=(t.xs.ent||0)+1;const kx=Math.floor(t.total/1000)-Math.floor(p.total/1000);if(kx>0)t.xs.k1=(t.xs.k1||0)+kx;}
+  if(p.total>=9000||(t.total||0)>=9000)t.xs.dl=(t.xs.dl||0)+1;
   draft={mode:draft.mode,pts:'',act:'',xs:{}};$('pts').value='';
   const before=calc(state).ms;
   commit(s=>s.turns.push(t));
@@ -644,7 +659,7 @@ async function buildPDF(){
     if(g.halfDone&&r===g.half)band('HALF',g.P.map(p=>{const e=p.log[g.half];return e?fmt(e.total)+' ('+e.x+')':''}),GOLD,INK);
   }
   band('FINAL',g.P.map(p=>fmt(p.total)+' ('+p.x+')'),INK,CREAM);
-  if(y+20<H-M){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text("Each star = 1 X, next to what earned it (IN entered the game, 1K every 1,000 crossed, 2P Two Pair, ZIG Ziggety, ALE/ALO All Even/Odd, 2-4-6, 246S 246 Save, DOOM Evil Doom, YAT Yahtzee, SOC Social, SYM Sympathy). ( ) = total X's.",M,y+14,{maxWidth:W-2*M})}
+  if(y+20<H-M){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text("Each star = 1 X, next to what earned it (IN entered the game, 1K every 1,000 crossed, DL Dreamland turn, 2P Two Pair, ZIG Ziggety, ALE/ALO All Even/Odd, 2-4-6, 246S 246 Save, DOOM Evil Doom, YAT Yahtzee, SOC Social, SYM Sympathy). ( ) = total X's.",M,y+14,{maxWidth:W-2*M})}
   return doc.output('blob');
 }
 async function downloadPDF(){
@@ -911,6 +926,7 @@ function postTurn(kind,pts,T){
     const t={id:uid(),p:pid,at:Date.now(),xs:{...xs},src:'dice'};
     if(kind==='score'){t.kind='score';t.total=p.total+pts;if(!p.log.some(e=>e.t.kind==='score'))t.xs.ent=(t.xs.ent||0)+1;const kx=Math.floor(t.total/1000)-Math.floor(p.total/1000);if(kx>0)t.xs.k1=(t.xs.k1||0)+kx;}
     else t.kind=kind;
+    if(p.total>=9000||(t.total||0)>=9000)t.xs.dl=(t.xs.dl||0)+1;
     const mu=(s.munson||[]).filter(x=>x!==pid);
     if(kind==='zonk'&&T&&T.munson) mu.push(pid);
     s.munson=mu;
@@ -949,6 +965,12 @@ function spin(el,i,v,rid,j){
   cube.style.transition=''; cube.style.transitionDelay=(j*70)+'ms';
   cube.style.transform=finalT(v,i,rid);
 }
+function dreamBurst(){
+  const w=document.querySelector('.feltw');if(!w||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  for(let k=0;k<18;k++){const s=document.createElement('i');s.className='dspark';s.textContent=k%3?'✦':'★';
+    s.style.left=(4+Math.random()*92)+'%';s.style.top=(10+Math.random()*75)+'%';s.style.animationDelay=(Math.random()*.5)+'s';s.style.fontSize=(12+Math.random()*18)+'px';
+    w.appendChild(s);setTimeout(()=>s.remove(),1900)}
+}
 function renderDice(){
   if(!state||!$('dicecard')) return;
   const dOn=!state.noDice; $('dicecard').hidden=!dOn; if(!dOn) return;
@@ -956,6 +978,7 @@ function renderDice(){
   const c=diceCtx(), T=c.T, cur=c.cur, name=cur?(cur.nick||cur.name):'';
   const tid=T?T.p+':'+T.n:'';
   renderSeats(c);
+  const dream=!!(cur&&!c.over&&cur.total>=9000);$('dicecard').classList.toggle('dream',dream);$('dreamBan').hidden=!dream;
   /* dice */
   const slots=DSL, keptBox=$('kept');
   const showT=T||(D&&D.status==='over'&&cur&&D.n===state.turns.length-1?D:null);
@@ -977,7 +1000,7 @@ function renderDice(){
     el.setAttribute('aria-label',d.v?`Die showing ${d.v}${kept?', kept':d.s?', selected to keep':''}`:'Die');
     if(d.v&&!(willSpin&&ti>=0)) el.querySelector('.cube').style.transform=finalT(d.v,i,showT?showT.rid:0);
   });
-  if(willSpin){T.thrown.forEach((i,j)=>spin(slots[i],i,T.dice[i].v,T.rid,j));lastRid=T.rid;lastTid=tid}
+  if(willSpin){T.thrown.forEach((i,j)=>spin(slots[i],i,T.dice[i].v,T.rid,j));lastRid=T.rid;lastTid=tid;if(dream)dreamBurst()}
   $('keptWrap').hidden=!(T&&T.dice.some(d=>d.k));
   /* text */
   const sel=T?DE.selPts(T):0, turnPts=T?T.bank+T.setPts+(sel>0?sel:0):0;
@@ -1268,7 +1291,7 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
     <li><b>Social</b> — end of a round, 2+ players with the same total each get an X.</li>
     <li><b>Sympathy</b> — ZONK 4 turns in a row or SPAZ 3 turns in a row.</li>
    </ul>
-   <p class="rnote">This scoreboard also marks <b>IN</b> when you enter the game and <b>1K</b> for every 1,000 crossed.</p>
+   <p class="rnote">This scoreboard also marks <b>IN</b> when you enter the game and <b>1K</b> for every 1,000 crossed, and <b>DL</b> for every turn in Dreamland (9,000+).</p>
 
    <h3 id="r-special">Special Rules</h3>
    <p>When a player stays on a milestone they pick one Special Rule to add: <b>1st to 3,000 · 1st to 5,000 (Halftime) · 1st to 8,000 · last to 3,000</b>. Only 3 or 4 ever make it in. Quick Play: all are on from the start.</p>
@@ -1288,7 +1311,8 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
     <li><b>3,000</b> — 1st and last here pick a Special Rule.</li>
     <li><b>5,000</b> — Halftime. Once anyone stays above 5,000, Halftime is official after the last player in the round rolls.</li>
     <li><b>8,000</b> — 1st here picks a Special Rule.</li>
-    <li><b>10,000</b> — Dreamland. The round still finishes; everyone gets their roll.</li>
+    <li><b>9,000</b> — Dreamland. From the turn you cross 9,000, every turn you take earns an extra X.</li>
+    <li><b>10,000</b> — The finish. The round still finishes; everyone gets their roll.</li>
     <li><b>+200</b> — if anyone is within 200 of the leader, play on in Overtime until someone leads by more than 200.</li>
    </ul>
    <p><b>TOTAL WIN:</b> win on points <i>and</i> finish with the most X’s.</p>
