@@ -1,6 +1,6 @@
 {
-  "name": "Darts Cricket — Live Scoreboard",
-  "short_name": "Darts Cricket",
+  "name": "Cricket Ticket — a Dart Scoreboard",
+  "short_name": "Cricket Ticket",
   "description": "Darts cricket chalkboard with game rooms anyone can join with a code.",
   "id": "./",
   "start_url": "./",
