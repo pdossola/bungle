@@ -1,5 +1,5 @@
 /* Take My Bet: keeps the app's own files for offline start; live bets always come from the network. */
-const CACHE='takemybet-v2';
+const CACHE='takemybet-v3';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-180.png','../../config.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).catch(()=>{}));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('takemybet-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

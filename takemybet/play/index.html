@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Take My Bet</title>
-<meta name="description" content="Friendly bets while you watch the game with friends. Send one, they take it, and it stays open until somebody wins. Just for fun, no money moves.">
+<meta name="description" content="Friendly bets and challenges with friends. Send one, they take it, and it stays open until somebody wins. Just for fun, no money moves.">
 <meta property="og:title" content="Take My Bet">
 <meta property="og:description" content="Friendly bets while you watch the game with friends. Just for fun.">
 <meta property="og:image" content="https://pdossola.github.io/bungle/takemybet/play/icon-512.png">
@@ -63,6 +63,8 @@ h2{font-family:var(--big);font-size:42px;line-height:.9;letter-spacing:.01em;col
 .b1{background:var(--ink);border-color:var(--ink);color:var(--blk);font-weight:800}
 .b3{border-color:transparent;padding:0 8px;color:var(--dim)}
 .sp{margin-left:auto}
+.bx{border-color:rgba(255,122,94,.65);color:#ff9d87}
+@media(hover:hover){.bx:hover{border-color:var(--red);color:#fff}}
 /* hazard tape: this one is waiting on you */
 .ask{border:1.5px solid var(--yel);position:relative;padding-top:30px;padding-bottom:28px;background:#24231f}
 .ask::before,.ask::after{content:"";position:absolute;left:0;right:0;height:9px;background:repeating-linear-gradient(-45deg,var(--yel) 0 9px,transparent 9px 18px)}
@@ -98,6 +100,11 @@ h2{font-family:var(--big);font-size:42px;line-height:.9;letter-spacing:.01em;col
 .bar{position:fixed;left:0;right:0;bottom:0;padding:26px 20px calc(16px + env(safe-area-inset-bottom));display:flex;justify-content:center;background:linear-gradient(transparent,#1c1b18 42%);pointer-events:none;z-index:9}
 .mk{pointer-events:auto;width:min(460px,100%);min-height:64px;padding:6px 22px 4px;font:900 36px/1 var(--big);letter-spacing:.02em;background:var(--ink);border-color:var(--ink);color:var(--blk);text-align:left;display:flex;align-items:center;justify-content:space-between}
 .mk::after{content:"";width:40px;height:40px;flex:none;border-radius:50%;background:var(--blk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23f6f2e8' stroke-width='3'%3E%3Cpath d='M11 20h17M21 13l7 7-7 7'/%3E%3C/svg%3E")}
+.bar{gap:10px}
+.bar .mk{width:min(300px,50%);min-width:0}
+.mc{background:var(--yel);border-color:var(--yel)}
+@media(hover:hover){.mc:hover{background:var(--ink);border-color:var(--ink)}}
+@media(max-width:700px){.bar .mk{font-size:29px;justify-content:center;padding:6px 8px 4px}.bar .mk::after{display:none}}
 .modal{position:fixed;inset:0;background:rgba(10,10,9,.78);display:none;align-items:flex-end;justify-content:center;z-index:20;overflow:auto}
 .modal.open{display:flex}
 .dlg{background:#262521;border:1px solid var(--line);border-bottom:0;width:min(500px,100%);padding:26px 22px calc(22px + env(safe-area-inset-bottom));max-height:94dvh;overflow:auto}
@@ -130,10 +137,22 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
 .hang img{height:27vh;width:auto;max-width:42vw;object-fit:cover;border:7px solid #141310;box-shadow:0 26px 40px -10px #000}
 #lobby::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(28,27,24,.88),rgba(28,27,24,.55) 60%,rgba(28,27,24,.25));pointer-events:none}
 .mk2{width:min(520px,100%);height:auto;display:block;filter:drop-shadow(0 6px 30px rgba(0,0,0,.6))}
-.lb p.say{font-size:18px;font-weight:700;line-height:1.45;margin:22px 0 28px;max-width:520px;text-shadow:0 1px 10px #000}
+.lb p.say{font-size:16px;font-weight:600;line-height:1.45;margin:20px 0 0;max-width:520px;text-shadow:0 1px 10px #000}
 .lb .mk{width:min(520px,100%);min-height:78px;font-size:46px}
 .lb .mk::after{width:50px;height:50px}
 .lb h2{font-size:34px;border:0;padding:0;margin:0 0 12px}
+.pick h1{font:900 clamp(46px,12vw,84px)/.88 var(--big);color:var(--ink);text-transform:uppercase;margin:22px 0 24px}
+.pick .mk1{height:26px}
+.slab{display:grid;grid-template-columns:1fr auto;gap:4px 16px;align-items:center;width:100%;text-align:left;background:var(--ink);border-color:var(--ink);color:var(--blk);padding:20px 20px 18px 22px;text-transform:none;letter-spacing:0}
+.slab+.slab{background:var(--yel);border-color:var(--yel);margin-top:12px}
+.slab b{font:900 clamp(36px,9.6vw,56px)/.9 var(--big);text-transform:uppercase;letter-spacing:.01em}
+.slab span{grid-column:1;font-size:15px;font-weight:600;line-height:1.35}
+.slab::after{content:"";grid-column:2;grid-row:1/span 2;width:50px;height:50px;border-radius:50%;background:var(--blk) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23f6f2e8' stroke-width='3'%3E%3Cpath d='M11 20h17M21 13l7 7-7 7'/%3E%3C/svg%3E")}
+@media(hover:hover){.slab:hover{border-color:#fff}.slab:hover::after{transform:translateX(4px)}}
+.slab::after{transition:transform .2s}
+.where{display:grid;gap:8px}
+.where button{display:flex;gap:14px;align-items:baseline;text-align:left;text-transform:none;letter-spacing:0;font-size:16px;min-height:54px;padding:10px 16px}
+.where button b{font:900 24px/1 var(--big);letter-spacing:.06em;color:var(--yel)}
 .panel{background:rgba(32,31,28,.9);border:1px solid var(--line);padding:22px;max-width:520px;width:100%;align-self:center}
 .panel>*+*{margin-top:22px}
 #lbJoinF{display:flex;gap:10px}
@@ -149,7 +168,7 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
 .toast.hot{background:var(--yel)}
 .toast button{background:var(--blk);color:var(--ink);min-height:38px}
 .off{background:var(--yel);color:var(--blk);font-weight:700;padding:8px 16px;text-align:center}
-@media(max-width:700px) and (orientation:portrait){.top{position:static;column-gap:10px;padding-left:18px;padding-right:18px;padding-top:calc(env(safe-area-inset-top,0px) + 32px)}.top .who{order:3;flex-basis:100%;justify-content:space-between}.mk1{height:22px}.tools{margin-left:auto;gap:6px}.tools button{padding:0 9px;font-size:12px;letter-spacing:.03em}main{padding-left:18px;padding-right:18px;padding-top:28px}.card{padding-left:16px;padding-right:16px}.done{padding-right:0}.acts{gap:6px}.acts button{padding:0 10px;font-size:12px;letter-spacing:.03em}.acts .b3{padding:0 5px}.side{margin-left:18px}.side .acts{gap:4px}.side .acts button{padding:0 8px;letter-spacing:.02em}.side .acts .b3{padding:0 4px}}
+@media(max-width:700px) and (orientation:portrait){.top{position:static;column-gap:10px;padding-left:18px;padding-right:18px;padding-top:calc(env(safe-area-inset-top,0px) + 32px)}.top .who{order:3;flex-basis:100%;justify-content:space-between}.mk1{height:22px}.tools{margin-left:auto;gap:6px}.tools button{padding:0 9px;font-size:12px;letter-spacing:.03em}main{padding-left:18px;padding-right:18px;padding-top:28px}.card{padding-left:16px;padding-right:16px}.done{padding-right:0}.acts{gap:6px}.acts button{padding:0 10px;font-size:12px;letter-spacing:.03em}.acts .b3{padding:0 5px}.side{margin-left:18px}.four{display:grid;grid-template-columns:1fr 1fr}.four .sp{margin-left:0}}
 @media(max-width:700px){#lobby::before{background:rgba(28,27,24,.6)}.hang{align-content:flex-start}.hang img{height:20vh}.row button{padding:0 8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -177,15 +196,17 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
   </div>
   <p class="fine">Just for fun. Take My Bet only keeps track, and no money moves through it.</p>
 </main>
-<div class="bar"><button class="mk" type="button" id="mkBtn">Make a bet</button></div>
+<div class="bar"><button class="mk" type="button" id="mkBtn">Make a bet</button><button class="mk mc" type="button" id="chBtn">Challenge</button></div>
 
 <section id="lobby" class="lb" aria-label="Start or join a group">
   <div class="hang" id="hang" aria-hidden="true"></div>
   <div class="in">
-    <div>
-      <h1><svg class="mk2" viewBox="0 0 801 424" role="img" aria-label="Take My Bet"><path fill="#f1d21b" d="M1.5 33.0V0.0H103.2V33.0ZM33.8 200.0V45.5H71.2V200.0ZM107.2 200.0 135.0 0.0H197.0L201.2 33.0H162.8L160.0 86.0L154.8 125.2H170.0L161.2 158.2H152.5L145.8 200.0ZM185.8 200.0 172.2 85.8 171.0 45.5H202.0L224.2 200.0ZM236.8 200.0V93.2H276.2L288.2 48.5L306.2 0.0H347.2L275.0 170.0V200.0ZM236.8 81.8V0.0H276.8L276.2 48.5L269.0 81.8ZM310.8 200.0 296.5 149.5 318.5 96.8 348.8 200.0ZM360.9 200.0V0.0H398.4V200.0ZM410.6 33.0V0.0H447.4V33.0ZM410.6 114.8V81.8H444.9V114.8ZM410.6 200.0V167.0H447.4V200.0ZM569.9 200.0 554.6 141.0 543.9 33.0H506.9V0.0H567.1L583.6 75.8L586.9 167.0H593.4L596.4 75.8L613.1 0.0H673.1V33.0H636.1L625.6 141.0L610.1 200.0ZM506.9 200.0V45.5H533.9L544.4 145.0V200.0ZM635.6 200.0V145.0L646.4 45.5H673.1V200.0ZM722.5 200.0V152.0L685.0 0.0H723.2L734.0 48.5L737.8 107.2H771.0L760.0 152.0V200.0ZM745.5 98.5 750.0 48.5 760.8 0.0H799.0L774.0 98.5ZM10.0 424.0V224.0H47.5V424.0ZM60.0 424.0V391.0H61.2Q77.5 391.0 77.5 374.8V361.5Q77.5 349.1 73.7 343.9Q69.9 338.8 61.2 338.8H60.0V305.8H61.2Q69.1 305.8 73.3 300.3Q77.5 294.9 77.5 285.0V270.8Q77.5 257.0 61.2 257.0H60.0V224.0H61.2Q89.2 224.0 102.1 235.3Q115.0 246.6 115.0 272.8Q115.0 276.2 115.0 279.5Q115.0 282.8 114.8 286.0Q114.0 299.6 108.7 307.7Q103.4 315.8 92.2 319.5V325.5Q103.8 329.2 109.1 337.4Q114.5 345.6 115.0 359.8Q115.4 367.4 115.0 375.2Q113.9 401.2 101.6 412.6Q89.2 424.0 61.2 424.0ZM133.1 424.0V224.0H170.6V424.0ZM182.9 257.0V224.0H219.6V257.0ZM182.9 338.8V305.8H217.1V338.8ZM182.9 424.0V391.0H219.6V424.0ZM226.6 257.0V224.0H328.4V257.0ZM258.9 424.0V269.5H296.4V424.0Z"/></svg></h1>
-      <p class="say">Call your shot while you watch the game. Text a friend a bet. If they take it, it stays open until somebody wins.</p>
-      <button class="mk" type="button" id="lbNew">Make a bet</button>
+    <div class="pick">
+      <div class="brand"><svg class="mk1" viewBox="0 0 587 100" role="img" aria-label="Take My Bet"><path fill="#f1d21b" d="M0.8 16.5V0.0H51.6V16.5ZM16.9 100.0V22.8H35.6V100.0ZM53.6 100.0 67.5 0.0H98.5L100.6 16.5H81.4L80.0 43.0L77.4 62.6H85.0L80.6 79.1H76.2L72.9 100.0ZM92.9 100.0 86.1 42.9 85.5 22.8H101.0L112.1 100.0ZM118.4 100.0V46.6H138.1L144.1 24.2L153.1 0.0H173.6L137.5 85.0V100.0ZM118.4 40.9V0.0H138.4L138.1 24.2L134.5 40.9ZM155.4 100.0 148.2 74.8 159.2 48.4 174.4 100.0ZM180.4 100.0V0.0H199.2V100.0ZM205.3 16.5V0.0H223.7V16.5ZM205.3 57.4V40.9H222.4V57.4ZM205.3 100.0V83.5H223.7V100.0ZM284.9 100.0 277.3 70.5 271.9 16.5H253.4V0.0H283.6L291.8 37.9L293.4 83.5H296.7L298.2 37.9L306.6 0.0H336.6V16.5H318.1L312.8 70.5L305.1 100.0ZM253.4 100.0V22.8H266.9L272.2 72.5V100.0ZM317.8 100.0V72.5L323.2 22.8H336.6V100.0ZM361.2 100.0V76.0L342.5 0.0H361.6L367.0 24.2L368.9 53.6H385.5L380.0 76.0V100.0ZM372.8 49.2 375.0 24.2 380.4 0.0H399.5L387.0 49.2ZM427.4 100.0V0.0H446.2V100.0ZM452.4 100.0V83.5H453.1Q461.2 83.5 461.2 75.4V68.8Q461.2 62.6 459.3 60.0Q457.4 57.4 453.1 57.4H452.4V40.9H453.1Q457.0 40.9 459.1 38.2Q461.2 35.4 461.2 30.5V23.4Q461.2 16.5 453.1 16.5H452.4V0.0H453.1Q467.1 0.0 473.5 5.7Q479.9 11.3 479.9 24.4Q479.9 26.1 479.9 27.8Q479.9 29.4 479.8 31.0Q479.4 37.8 476.8 41.8Q474.1 45.9 468.6 47.8V50.8Q474.3 52.6 477.0 56.7Q479.7 60.8 479.9 67.9Q480.1 71.7 479.9 75.6Q479.4 88.6 473.2 94.3Q467.1 100.0 453.1 100.0ZM489.0 100.0V0.0H507.8V100.0ZM513.9 16.5V0.0H532.2V16.5ZM513.9 57.4V40.9H531.0V57.4ZM513.9 100.0V83.5H532.2V100.0ZM535.8 16.5V0.0H586.6V16.5ZM551.9 100.0V22.8H570.6V100.0Z"/></svg></div>
+      <h1>You in?</h1>
+      <button class="slab" type="button" data-new="bet"><b>Take my bet</b><span>Call what happens and put something on it.</span></button>
+      <button class="slab" type="button" data-new="ch"><b>Accept my challenge</b><span>Dare a friend to beat you or pull it off.</span></button>
+      <p class="say">Set the wager and invite a friend by text. It stays open until somebody wins or you both cancel.</p>
     </div>
     <div class="panel">
       <div><h2>Join a group</h2>
@@ -200,6 +221,12 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
   </div>
 </section>
 
+<div class="modal" id="whereM" role="dialog" aria-modal="true" aria-labelledby="wT"><div class="dlg">
+  <h2 id="wT">Who’s it with?</h2>
+  <div class="where" id="wList"></div>
+  <div class="row"><button class="b2" type="button" id="wNo">Cancel</button></div>
+</div></div>
+
 <div class="modal" id="nameM" role="dialog" aria-modal="true" aria-labelledby="nT"><form class="dlg" id="nameF">
   <div id="nOffer" class="card ask offer" hidden></div>
   <h2 id="nT">Who are you?</h2>
@@ -213,8 +240,8 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
 <div class="modal" id="betM" role="dialog" aria-modal="true" aria-labelledby="bT"><form class="dlg" id="betF">
   <h2 id="bT">Make a bet</h2>
   <p class="hint" id="bSub" style="margin:-8px 0 14px" hidden></p>
-  <label for="bTitle" style="margin-top:0">What’s the bet?</label><input id="bTitle" maxlength="90" placeholder="Chargers win by 7" autocomplete="off">
-  <label for="bAmt">How much?</label><input id="bAmt" maxlength="24" placeholder="$5, or a cold beer" autocomplete="off">
+  <label for="bTitle" id="bTL" style="margin-top:0">What’s the bet?</label><input id="bTitle" maxlength="90" placeholder="Chargers win by 7" autocomplete="off">
+  <label for="bAmt">What’s the wager?</label><input id="bAmt" maxlength="24" placeholder="$5, or a cold beer" autocomplete="off">
   <div class="chips amts" id="bAmts"><button type="button">$1</button><button type="button">$5</button><button type="button">$10</button><button type="button">$20</button></div>
   <div id="bToW"><div class="lab" id="bToL">Who’s it for?</div><div class="chips" id="bTo" role="group" aria-labelledby="bToL"></div><p class="hint" id="bHint"></p></div>
   <p class="err" id="bErr" role="alert" hidden></p>
@@ -246,10 +273,10 @@ const forget=c=>LS.set('tmb-rooms',JSON.stringify(roomsList().filter(r=>r.code!=
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const isNew=()=>{try{return sessionStorage.getItem('tmb-new')===ROOM}catch(e){return false}};
-let R=null,me=LS.get('tmb-me-'+ROOM)||'',uid='',ref=null,ready=false,fresh=null,picking='',editing=null,kind='new',parent=null,allHist=false,joining='',toWho='',lastFocus=null;
+let R=null,me=LS.get('tmb-me-'+ROOM)||'',uid='',ref=null,ready=false,fresh=null,picking='',editing=null,kind='new',parent=null,allHist=false,joining='',chal=false,want=Q.get('new')||'',toWho='',lastFocus=null;
 const people=()=>(R&&R.people)||{}, P=id=>(people()[id]||{}).n||'Someone', nm=id=>id===me?'You':P(id);
-const items=()=>Object.entries((R&&R.items)||{}).filter(([,b])=>b&&b.title&&b.from).map(([id,b])=>({...b,id}));
-const inIt=b=>b.from===me||b.to===me, other=b=>b.from===me?b.to:b.from, own=b=>b.own||b.from;
+const items=()=>Object.entries((R&&R.items)||{}).filter(([,b])=>b&&b.title&&b.from&&b.st!=='off').map(([id,b])=>({...b,id}));
+const inIt=b=>b.from===me||b.to===me, other=b=>b.from===me?b.to:b.from, own=b=>b.own||b.from, noun=b=>b&&b.c?'challenge':'bet';
 const isPhone=/Android|iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 
 /* ---------- dialogs, toast, alerts ---------- */
@@ -258,7 +285,7 @@ function shut(id){$(id).classList.remove('open');if(lastFocus&&lastFocus.isConne
 document.addEventListener('keydown',e=>{const m=document.querySelector('.modal.open');if(!m)return;
   if(e.key==='Escape'&&m.id!=='nameM')shut(m.id);
   if(e.key==='Tab'){const f=[...m.querySelectorAll('button,input')].filter(x=>x.offsetParent&&!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){z.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===z){a.focus();e.preventDefault()}}});
-for(const id of ['betM','invite'])$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))shut(id)});
+for(const id of ['betM','invite','whereM'])$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))shut(id)});
 let tT=0;
 function toast(msg,hot,undo){const t=$('toast'),b=t.querySelector('button');t.querySelector('span').textContent=msg;b.hidden=!undo;b.onclick=()=>{t.classList.remove('show');undo&&undo()};t.className='toast show'+(hot?' hot':'');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),undo?7000:hot?5500:3500)}
 const fail=e=>toast('That didn’t save ('+((e&&(e.code||e.message))||'no connection')+'). Try again.');
@@ -288,45 +315,46 @@ function diff(a,b){
     if(n.st==='sent'){
       const again=o&&(o.title!==n.title||o.amt!==n.amt||o.st!=='sent'||o.from!==n.from);
       if(o&&!again){if(n.from===me&&Object.keys(n.pass||{}).length>Object.keys(o.pass||{}).length)alertMe(who+' passed on “'+n.title+'”');continue}
-      if(n.to===me)alertMe(o&&o.st==='open'?who+' wants to change it to '+what:n.cnt&&o?who+' countered: '+what:who+' bets you '+what,true);
-      else if(n.to==='any'&&!o)alertMe(who+' bets anyone '+what,true);
+      if(n.to===me)alertMe(o&&o.st==='open'?who+' wants to change it to '+what:n.cnt&&o?who+' countered: '+what:n.c?who+' challenges you: '+n.title+', for '+n.amt:who+' bets you '+what,true);
+      else if(n.to==='any'&&!o)alertMe(n.c?who+' challenges anyone: '+n.title+', for '+n.amt:who+' bets anyone '+what,true);
       continue}
+    if(o&&n.st==='off'){if(o.st!=='off'&&(n.from===me||n.to===me))alertMe(o.st==='sent'||o.st==='no'?who+' cancelled the offer: '+what:who+' agreed. '+what+' is cancelled',true);continue}
+    if(o&&(n.from===me||n.to===me)&&o.st===n.st&&(o.cx||'')!==(n.cx||'')){if(n.cx)alertMe(who+' wants to cancel '+what,true);else alertMe(o.cx===me?who+' said no to cancelling. '+what+' is still on':who+' no longer wants to cancel “'+n.title+'”');continue}
     if(!o||o.st===n.st||!(n.from===me||n.to===me))continue;
-    if(n.st==='open')alertMe(o.chg&&n.kept?who+' kept the bet as it was: '+what:o.st==='done'?who+' reopened “'+n.title+'”':who+' took your bet: '+what,true);
+    if(n.st==='open')alertMe(o.chg&&n.kept?who+' kept the bet as it was: '+what:o.st==='done'?who+' reopened “'+n.title+'”':who+(n.c?' accepted your challenge: ':' took your bet: ')+what,true);
     else if(n.st==='no')alertMe(who+' passed on “'+n.title+'”');
     else if(n.st==='done')alertMe(n.win==='push'?'“'+n.title+'” was called a push':n.win===me?'You won '+what+'!':P(n.win)+' won '+what,true);
   }
-  for(const id in oa){const o=oa[id];if(!ob[id]&&o&&o.st==='open'&&!gone.has(id)&&(o.from===me||o.to===me))alertMe(P(o.from===me?o.to:o.from)+' deleted “'+o.title+'”')}
 }
-const gone=new Set();
 
 /* ---------- drawing ---------- */
-const sideTag=b=>b.on?`<p class="tagl">Side bet on “${esc(((R.items||{})[b.on]||{}).title||b.onT||'')}”</p>`:'';
+const sideTag=b=>b.on?`<p class="tagl">Side bet on “${esc(((R.items||{})[b.on]||{}).title||b.onT||'')}”</p>`:b.c?'<p class="tagl">Challenge</p>':'';
 const head=(b,meta)=>`${sideTag(b)}<div class="hd"><div><h3>${esc(b.title)}</h3><p class="meta">${meta}</p></div><div class="amt${b.amt.length>6?' long':''}">${esc(b.amt)}</div></div>`;
 const B=(act,id,cls,txt,x)=>`<button type="button" class="${cls}" data-a="${act}" data-id="${esc(id)}"${x?` data-x="${esc(x)}"`:''}>${esc(txt)}</button>`;
 const canShare=()=>!!navigator.share;
 function draw(){
   if(!R||!me)return;
-  const L=items().sort((a,b)=>(b.at||0)-(a.at||0)),host=R.host===me;
+  const L=items().sort((a,b)=>(b.at||0)-(a.at||0));
   $('gName').textContent=R.name||'Our bets';$('gMe').textContent='You’re '+P(me);
   const ask=L.filter(b=>b.st==='sent'&&b.from!==me&&(b.to===me||(b.to==='any'&&!(b.pass||{})[me])));
-  const op0=L.filter(b=>b.st==='open').sort((a,b)=>inIt(b)-inIt(a)),opIds=new Set(op0.map(b=>b.id)),opn=[];
+  const cxs=L.filter(b=>b.cx&&b.cx!==me&&inIt(b)&&(b.st==='open'||b.st==='done'));
+  const op0=L.filter(b=>b.st==='open'&&!cxs.includes(b)).sort((a,b)=>inIt(b)-inIt(a)),opIds=new Set(op0.map(b=>b.id)),opn=[];
   const put=b=>{if(opn.includes(b))return;opn.push(b);op0.filter(x=>x.on===b.id).forEach(put)};op0.filter(b=>!opIds.has(b.on)).forEach(put);op0.forEach(put);
   const wait=L.filter(b=>(b.st==='sent'&&!ask.includes(b))||(b.st==='no'&&b.from===me));
   const done=L.filter(b=>b.st==='done').sort((a,b)=>(b.end||0)-(a.end||0));
-  $('secAsk').hidden=!ask.length;
-  $('ask').innerHTML=ask.map(b=>`<article class="card ask" id="c-${esc(b.id)}">${head(b,`<b>${esc(P(b.from))}</b> ${b.to==='any'?'bets anyone. First to take it gets it.':b.chg?`wants to change your bet. It was ${esc(b.pa)} on “${esc(b.pt)}”.`:b.cnt?`countered. It was ${esc(b.pa)} on “${esc(b.pt)}”.`:'bets you'}${b.cnt||b.chg?` ${own(b)===me?'Still your call.':'Still '+esc(P(own(b)))+'’s call.'}`:''}`)}<div class="acts">${B('take',b.id,'b1',b.chg?'Agree':'Take the bet')}${b.chg?'':B('counter',b.id,'b2','Counter')}${b.to===me||b.to==='any'?B('pass',b.id,'b2',b.chg?'Keep it as it was':'No thanks'):''}</div></article>`).join('');
+  $('secAsk').hidden=!ask.length&&!cxs.length;
+  $('ask').innerHTML=cxs.map(b=>`<article class="card ask" id="c-${esc(b.id)}">${head(b,`<b>${esc(P(b.cx))}</b> wants to cancel this ${noun(b)}. It only comes off if you agree.`)}<div class="acts">${B('cxyes',b.id,'b1','Agree to cancel')}${B('cxno',b.id,'b2',b.st==='done'?'Keep the result':'Keep it on')}</div></article>`).join('')+ask.map(b=>`<article class="card ask" id="c-${esc(b.id)}">${head(b,`<b>${esc(P(b.from))}</b> ${b.to==='any'?(b.c?'challenges anyone. First to accept gets it.':'bets anyone. First to take it gets it.'):b.chg?`wants to change your ${noun(b)}. It was ${esc(b.pa)} on “${esc(b.pt)}”.`:b.cnt?`countered. It was ${esc(b.pa)} on “${esc(b.pt)}”.`:b.c?'challenges you':'bets you'}${(b.cnt||b.chg)&&!b.c?` ${own(b)===me?'Still your call.':'Still '+esc(P(own(b)))+'’s call.'}`:''}`)}<div class="acts">${B('take',b.id,'b1',b.chg?'Agree':b.c?'Accept':'Take the bet')}${b.chg?'':B('counter',b.id,'b2','Counter')}${b.to===me||b.to==='any'?B('pass',b.id,'b2',b.chg?'Keep it as it was':'No thanks'):''}</div></article>`).join('');
   $('openH').textContent=opn.length?'Open bets ('+opn.length+')':'Open bets';
   $('open').innerHTML=opn.map(b=>{const mine=inIt(b);
-    const acts=!mine?`<div class="acts">${B('side',b.id,'b2','Side bet')}${host?B('del',b.id,'b3 sp','Delete'):''}</div>`:picking===b.id?`<div class="acts"><span class="q">Who won?</span>${B('win',b.id,'b1','I did',me)}${B('win',b.id,'b1',P(other(b)),other(b))}${B('win',b.id,'b2','Push','push')}${B('unpick',b.id,'b3','Not yet')}</div>`:`<div class="acts">${B('pick',b.id,'b1','Settle it')}${B('side',b.id,'b2','Side bet')}${B('edit',b.id,'b3 sp','Change')}${B('del',b.id,'b3','Delete')}</div>`;
-    return `<article class="card${opIds.has(b.on)?' side':''}" id="c-${esc(b.id)}">${head(b,`<b>${esc(mine?'You':P(b.from))}</b> vs <b>${esc(P(mine?other(b):b.to))}</b>${own(b)===me?'. Your call.':'. '+esc(P(own(b)))+'’s call.'}`)}${acts}</article>`}).join('')||`<p class="empty">Nothing riding yet. Make a bet, and it shows up here once somebody takes it.</p>`;
+    const acts=!mine?`<div class="acts">${B('side',b.id,'b2','Side bet')}</div>`:b.cx?`<div class="acts"><span class="q">Waiting on ${esc(P(other(b)))} to agree to cancel.</span>${B('cxback',b.id,'b2','Never mind, keep it')}</div>`:picking===b.id?`<div class="acts"><span class="q">Who won?</span>${B('win',b.id,'b1','I did',me)}${B('win',b.id,'b1',P(other(b)),other(b))}${B('win',b.id,'b2','Push','push')}${B('unpick',b.id,'b3','Not yet')}</div>`:`<div class="acts four">${B('pick',b.id,'b1','Settle it')}${B('side',b.id,'b2','Side bet')}${B('edit',b.id,'b2 sp','Change')}${B('cx',b.id,'bx','Cancel '+noun(b))}</div>`;
+    return `<article class="card${opIds.has(b.on)?' side':''}" id="c-${esc(b.id)}">${head(b,`<b>${esc(mine?'You':P(b.from))}</b> vs <b>${esc(P(mine?other(b):b.to))}</b>${(own(b)===me?'. Your':'. '+esc(P(own(b)))+'’s')+(b.c?' challenge.':' call.')}`)}${acts}</article>`}).join('')||`<p class="empty">Nothing riding yet. Bets and challenges show up here once somebody takes them.</p>`;
   $('secWait').hidden=!wait.length;
   $('wait').innerHTML=wait.map(b=>{const mine=b.from===me;
-    return `<article class="card wait" id="c-${esc(b.id)}">${head(b,b.st==='no'?`<b>${esc(P(b.by))}</b> passed on this one`:mine?(b.to==='any'?'Open to anyone'+(b.pass?'. Passed: '+Object.keys(b.pass).map(x=>esc(P(x))).join(', '):''):`Waiting on <b>${esc(P(b.to))}</b>`):b.to==='any'?`<b>${esc(P(b.from))}</b> bets anyone. You passed.`:`<b>${esc(P(b.from))}</b> asked <b>${esc(P(b.to))}</b>`)}${mine||host||b.to==='any'?`<div class="acts">${!mine&&b.to==='any'?B('take',b.id,'b2','Take it after all'):''}${mine?(b.st==='no'?B('any',b.id,'b2','Offer it to anyone'):B('share',b.id,'b2',isPhone?'Text this bet':'Copy text message')):''}${mine&&b.st==='sent'?B('edit',b.id,'b3 sp','Change'):''}${mine||host?B('del',b.id,'b3'+(mine&&b.st==='sent'?'':' sp'),b.st==='no'?'Clear':mine?(b.chg?'Never mind':'Take it back'):'Delete'):''}</div>`:''}</article>`}).join('');
+    return `<article class="card wait" id="c-${esc(b.id)}">${head(b,b.st==='no'?`<b>${esc(P(b.by))}</b> passed on this one`:mine?(b.to==='any'?'Invite out. It’s on once somebody takes it'+(b.pass?'. Passed: '+Object.keys(b.pass).map(x=>esc(P(x))).join(', '):''):`Waiting on <b>${esc(P(b.to))}</b>`):b.to==='any'?`<b>${esc(P(b.from))}</b> put this up for anyone. You passed.`:`<b>${esc(P(b.from))}</b> asked <b>${esc(P(b.to))}</b>`)}${mine||b.to==='any'?`<div class="acts">${!mine&&b.to==='any'?B('take',b.id,'b2','Take it after all'):''}${mine?(b.st==='no'?B('any',b.id,'b2',isPhone?'Text it to someone else':'Copy invite for someone else'):B('share',b.id,'b2',isPhone?'Text it again':'Copy invite')):''}${mine&&b.st==='sent'?B('edit',b.id,'b2','Change'):''}${mine?B('del',b.id,b.chg?'b2':'bx',b.st==='no'?'Clear it':b.chg?'Never mind, keep it as it was':'Cancel '+noun(b)):''}</div>`:''}</article>`}).join('');
   $('secDone').hidden=!done.length;
   $('done').innerHTML=done.map(b=>{const lose=b.win===b.from?b.to:b.from,mine=inIt(b);
     const m=b.win==='push'?`Push between ${esc(nm(b.from))} and ${esc(b.to===me?'you':P(b.to))}`:`<b>${esc(nm(b.win))}</b> beat <b>${esc(lose===me?'you':P(lose))}</b>${b.paid?'. All squared up.':''}`;
-    return `<article class="card done" id="c-${esc(b.id)}">${head(b,m)}${mine||host?`<div class="acts">${mine&&b.win!=='push'?B('paid',b.id,'b2',b.paid?'Not squared up':'Squared up'):''}${mine?B('reopen',b.id,'b3 sp','Reopen'):''}${B('del',b.id,'b3'+(mine?'':' sp'),'Delete')}</div>`:''}</article>`}).join('');
+    return `<article class="card done" id="${cxs.includes(b)?'d':'c'}-${esc(b.id)}">${head(b,m)}${mine&&b.cx?`<p class="meta">${b.cx===me?'Waiting on '+esc(P(other(b)))+' to agree to cancel.':esc(P(b.cx))+' wants to cancel this. Answer it at the top.'}</p>${b.cx===me?`<div class="acts">${B('cxback',b.id,'b2','Never mind, keep it')}</div>`:''}`:mine?`<div class="acts">${mine&&b.win!=='push'?B('paid',b.id,'b2',b.paid?'Not squared up':'Squared up'):''}${B('reopen',b.id,'b2','Reopen')}${B('cx',b.id,'bx','Cancel '+noun(b))}</div>`:''}</article>`}).join('');
   const live=new Set(Object.values(R.on||{}));
   $('rec').innerHTML=Object.keys(people()).map(id=>({id,w:done.filter(b=>b.win===id).length,l:done.filter(b=>b.win!=='push'&&b.win!==id&&(b.from===id||b.to===id)).length})).sort((a,b)=>(b.w-b.l)-(a.w-a.l)||b.w-a.w||P(a.id).localeCompare(P(b.id))).map(r=>`<tr><td><span class="dot${live.has(r.id)?' on':''}" title="${live.has(r.id)?'Here now':'Away'}"></span>${esc(P(r.id))}${r.id===me?' (you)':''}</td><td>${r.w}</td><td>${r.l}</td></tr>`).join('');
   drawHist();
@@ -336,7 +364,7 @@ function draw(){
 function line(h){const w=`<b>${esc(nm(h.w))}</b>`,o=h.o==='any'?'anyone':h.o?esc(h.o===me?'you':P(h.o)):'',q=`<b>${esc(h.a)}</b> on “${esc(h.t)}”`,sd=h.s?' as a side bet':'';
   switch(h.k){
     case 'join':return w+' joined';
-    case 'bet':return `${w} bet ${o} ${q}${sd}`;
+    case 'bet':return h.c?`${w} challenged ${o}: <b>${esc(h.t)}</b>, for <b>${esc(h.a)}</b>`:`${w} bet ${o} ${q}${sd}`;
     case 'counter':return `${w} countered ${o} with ${q}`;
     case 'take':return `${w} took ${q} against ${o}`;
     case 'pass':return `${w} passed on ${q}`;
@@ -349,6 +377,10 @@ function line(h){const w=`<b>${esc(nm(h.w))}</b>`,o=h.o==='any'?'anyone':h.o?esc
     case 'reopen':return `${w} reopened ${q}`;
     case 'paid':return `${w} marked ${q} squared up`;
     case 'unpaid':return `${w} marked ${q} not squared up`;
+    case 'cancel':return `${w} cancelled the offer of ${q}`;
+    case 'askoff':return `${w} asked ${o} to cancel ${q}`;
+    case 'keepon':return `${w} said no to cancelling ${q}`;
+    case 'off':return `${w} and ${o} agreed to cancel ${q}`;
     case 'del':return `${w} deleted ${q}`;
     case 'back':return `${w} brought back ${q}`}
   return ''}
@@ -361,7 +393,7 @@ $('histAll').onclick=()=>{allHist=!allHist;drawHist()};
 /* ---------- actions ---------- */
 const now=()=>firebase.database.ServerValue.TIMESTAMP, it=id=>ref.child('items/'+id);
 /* only goes through if the bet is still in the state the person was looking at */
-const ent=(k,b,o,x)=>({k,w:me,t:b.title,a:b.amt,at:now(),o:o||null,x:x||null,s:b.on?true:null});
+const ent=(k,b,o,x)=>({k,w:me,t:b.title,a:b.amt,at:now(),o:o||null,x:x||null,s:b.on?true:null,c:b.c||null});
 const log=(...a)=>ref.child('log').push(ent(...a)).catch(()=>{});
 const logged=(...a)=>ok=>{if(ok)log(...a);return ok};
 function move(id,from,patch,late){return it(id).transaction(b=>{if(b===null)return b;if(!from(b))return;return {...b,...patch,by:me}}).then(r=>{if(!r.committed||!r.snapshot.val()){toast(late||'That bet just changed.');return false}return true}).catch(fail)}
@@ -374,44 +406,53 @@ document.querySelector('main').addEventListener('click',e=>{
   if(a==='side')betForm('side',b);
   if(a==='pick'){picking=id;draw();const f=$('c-'+id).querySelector('[data-a=win]');f&&f.focus()}
   if(a==='unpick'){picking='';draw()}
-  if(a==='win'){picking='';move(id,x=>x.st==='open',{st:'done',win:t.dataset.x,end:now(),paid:null}).then(logged('win',b,other(b),t.dataset.x)).then(ok=>ok&&toast(t.dataset.x===me?'Nice. You won '+b.amt+'.':t.dataset.x==='push'?'Called a push.':P(t.dataset.x)+' won '+b.amt+'.'))}
+  if(a==='win'){picking='';move(id,x=>x.st==='open'&&!x.cx,{st:'done',win:t.dataset.x,end:now(),paid:null}).then(logged('win',b,other(b),t.dataset.x)).then(ok=>ok&&toast(t.dataset.x===me?'Nice. You won '+b.amt+'.':t.dataset.x==='push'?'Called a push.':P(t.dataset.x)+' won '+b.amt+'.'))}
   if(a==='paid')move(id,x=>x.st==='done',{paid:b.paid?null:true}).then(logged(b.paid?'unpaid':'paid',b));
-  if(a==='reopen')move(id,x=>x.st==='done',{st:'open',win:null,end:null,paid:null}).then(logged('reopen',b));
-  if(a==='any')move(id,x=>x.st==='no',{st:'sent',to:'any',cnt:null,pt:null,pa:null,own:me}).then(logged('any',b));
+  if(a==='reopen')move(id,x=>x.st==='done'&&!x.cx,{st:'open',win:null,end:null,paid:null}).then(logged('reopen',b));
+  if(a==='any')move(id,x=>x.st==='no',{st:'sent',to:'any',cnt:null,pt:null,pa:null,own:me}).then(logged('any',b)).then(ok=>{if(ok&&!isPhone)textBet({...b,to:'any',cnt:null})});if(a==='any'&&isPhone)textBet({...b,to:'any',cnt:null});
   if(a==='edit')betForm(b.st==='open'?'change':'edit',b);
   if(a==='share')textBet(b);
-  if(a==='del'&&b.chg){if(b.from===me)keep(b);else toast('Wait until they answer the change first.')}
-  else if(a==='del'){const raw={...R.items[id]};gone.add(id);ref.update({['items/'+id]:null,['log/'+ref.child('log').push().key]:ent('del',b,b.to)}).then(()=>toast('Deleted “'+b.title+'”',false,()=>{gone.delete(id);ref.update({['items/'+id]:{...raw,by:me},['log/'+ref.child('log').push().key]:ent('back',b)}).catch(fail)})).catch(fail)}
+  const two=x=>x.st===b.st&&x.from===b.from&&x.to===b.to;
+  if(a==='cx')move(id,x=>two(x)&&!x.cx,{cx:me}).then(logged('askoff',b,other(b))).then(ok=>ok&&toast('Asked '+P(other(b))+' to cancel. It stays on until they agree.'));
+  if(a==='cxback')move(id,x=>two(x)&&x.cx===me,{cx:null}).then(ok=>ok&&toast('The bet stays.'));
+  if(a==='cxno')move(id,x=>two(x)&&x.cx===b.cx,{cx:null}).then(logged('keepon',b));
+  if(a==='cxyes')move(id,x=>two(x)&&x.cx===b.cx,{st:'off',cx:null,end:now()},'They already took the request back.').then(logged('off',b,b.cx)).then(ok=>ok&&toast('Cancelled “'+b.title+'”'));
+  if(a==='del'){if(b.chg){if(b.from===me)keep(b)}
+    else if(b.from===me)move(id,x=>x.st===b.st&&!x.chg&&x.from===me,{st:'off'},'Too late. Somebody just took it, so you both have to agree to cancel.').then(logged('cancel',b)).then(ok=>ok&&toast('Cancelled “'+b.title+'”',false,()=>move(id,x=>x.st==='off',{st:b.st}).then(logged('back',b))))}
 });
-function copy(v,ok){(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(ok).catch(()=>{const i=document.createElement('textarea');i.value=v;document.body.appendChild(i);i.select();try{document.execCommand('copy');ok()}catch(e){}i.remove()})}
+function copy(v,ok,no){(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>true,()=>{const i=document.createElement('textarea');i.value=v;document.body.appendChild(i);i.select();let y=false;try{y=document.execCommand('copy')}catch(e){}i.remove();return y}).then(y=>y?ok():no&&no())}
 /* a turned-down change puts the bet back exactly as it was */
 function keep(b){move(b.id,x=>x.st==='sent'&&x.chg,{st:'open',title:b.pt,amt:b.pa,chg:null,pt:null,pa:null,kept:true}).then(logged('keep',{...b,title:b.pt,amt:b.pa}))}
 /* opens the phone's own Messages app with the bet written out; on a computer it copies the message */
-function textBet(b){const url=roomURL()+'&b='+b.id,msg=(b.on?'Side bet. ':'')+'I’ve got '+b.amt+' on this: '+b.title+'\nTake my bet? '+url;
-  const m=b.cnt?'My counter: '+b.amt+' on “'+b.title+'”. Deal? '+url:msg;
+function betText(b){const url=roomURL()+'&b='+b.id;
+  const m=b.cnt?'My counter: '+b.amt+' on “'+b.title+'”. Deal? '+url:b.c?'I challenge you: '+b.title+'\nWe’re playing for '+b.amt+'. Accept my challenge? '+url:(b.on?'Side bet. ':'')+'I’ve got '+b.amt+' on this: '+b.title+'\nTake my bet? '+url;
+  return m}
+function textBet(b){const m=betText(b);
   if(isPhone)location.href='sms:'+(/Android/.test(navigator.userAgent)?'?':'?&')+'body='+encodeURIComponent(m);
-  else copy(m,()=>toast('Message copied. Paste it into a text.'))}
+  else copy(m,()=>toast('Invite copied. Paste it into a text to your friend.'))}
 
 /* make / change a bet */
 function drawTo(){
   const ids=Object.keys(people()).filter(id=>id!==me).sort((a,b)=>P(a).localeCompare(P(b)));
   if(toWho!=='any'&&!ids.includes(toWho))toWho=ids.length===1?ids[0]:ids.length?'':'any';
-  $('bTo').innerHTML=ids.map(id=>`<button type="button" data-p="${esc(id)}" aria-pressed="${toWho===id}">${esc(P(id))}</button>`).join('')+`<button type="button" data-p="any" aria-pressed="${toWho==='any'}">Anyone</button>`;
-  $('bHint').textContent=ids.length?(toWho==='any'?'Text it to anybody. The first one to take it gets it.':''):'Text it to a friend. When they open the link, they can take it, counter it or pass.';
+  $('bTo').innerHTML=ids.map(id=>`<button type="button" data-p="${esc(id)}" aria-pressed="${toWho===id}">${esc(P(id))}</button>`).join('')+`<button type="button" data-p="any" aria-pressed="${toWho==='any'}">Invite by text</button>`;
+  $('bApp').hidden=toWho==='any';$('bGo').textContent=isPhone?'Text this '+(chal?'challenge':'bet'):toWho==='any'?'Copy invite and place it':'Send and copy text';
+  $('bHint').textContent=toWho==='any'?(isPhone?'Your Messages app opens with the bet and link. Send it to your friend. ':'Paste the invite into a text to your friend. ')+'The first one to take it gets it.':'';
 }
-function betForm(k,b){
+function betForm(k,b,ch){
+  chal=k==='new'?!!ch:k==='side'?false:!!b.c;
   kind=k;editing=k==='new'||k==='side'?null:b;parent=k==='side'?b:null;$('bErr').hidden=true;
-  const T={new:'Make a bet',side:'Make a side bet',counter:'Counter '+(b?P(b.from):''),change:'Change this bet',edit:'Change your offer'};
-  $('bT').textContent=T[k];$('bTitle').value=editing?b.title:'';$('bAmt').value=editing?b.amt:'';
+  const T={new:chal?'Accept my challenge':'Take my bet',side:'Make a side bet',counter:'Counter '+(b?P(b.from):''),change:'Change this '+noun(b),edit:'Change your offer'};
+  $('bT').textContent=T[k];$('bTL').textContent=chal?'What’s the challenge?':'What’s the bet?';$('bTitle').placeholder=chal?'Beat me at darts tonight':'Chargers win by 7';$('bAmt').placeholder='$5, or a cold beer';$('bTitle').value=editing?b.title:'';$('bAmt').value=editing?b.amt:'';
   const own1=b&&(own(b)===me?'your':P(own(b))+'’s');
-  $('bSub').textContent=k==='side'?'On top of “'+b.title+'”':k==='counter'?'Change the bet, the amount or both. It’s still '+own1+' call, so word it from '+own1+' side.':k==='change'?P(other(b))+' has to agree. Until then it waits, and if they say no it stays as it was.':'';
+  $('bSub').textContent=k==='side'?'On top of “'+b.title+'”':k==='counter'?chal?'Change the challenge, the wager or both.':'Change the bet, the wager or both. It’s still '+own1+' call, so word it from '+own1+' side.':k==='change'?P(other(b))+' has to agree. Until then it waits, and if they say no it stays as it was.':'';
   $('bSub').hidden=!$('bSub').textContent;
   $('bToW').hidden=!!editing;if(!editing){toWho='';drawTo()}
-  const text=k!=='edit';$('bGo').textContent=k==='edit'?'Save changes':isPhone?(k==='counter'?'Text the counter':k==='change'?'Text the change':'Text this bet'):'Send and copy text';
-  $('bApp').hidden=!text;
+  const text=k!=='edit';$('bGo').textContent=k==='edit'?'Save changes':isPhone?(k==='counter'?'Text the counter':k==='change'?'Text the change':'Text this '+(chal?'challenge':'bet')):!editing&&toWho==='any'?'Copy invite and place it':'Send and copy text';
+  $('bApp').hidden=!text||(!editing&&toWho==='any');
   open('betM','bTitle');
 }
-$('mkBtn').onclick=()=>betForm('new');$('bApp').onclick=()=>sendBet(false);$('bNo').onclick=()=>shut('betM');
+$('mkBtn').onclick=()=>betForm('new');$('chBtn').onclick=()=>betForm('new',null,true);$('bApp').onclick=()=>sendBet(false);$('bNo').onclick=()=>shut('betM');
 $('bAmts').onclick=e=>{const b=e.target.closest('button');if(b)$('bAmt').value=b.textContent};
 $('bTo').onclick=e=>{const b=e.target.closest('[data-p]');if(b){toWho=b.dataset.p;drawTo()}};
 $('betF').onsubmit=e=>{e.preventDefault();sendBet(kind!=='edit')};
@@ -419,18 +460,20 @@ function sendBet(text){
   const bad=(m,f)=>{$('bErr').textContent=m;$('bErr').hidden=false;if(f)$(f).focus()};
   const title=$('bTitle').value.trim();let amt=$('bAmt').value.trim();
   if(/^\d[\d,]*(\.\d{1,2})?$/.test(amt))amt='$'+amt;
-  if(!title)return bad('Say what the bet is.','bTitle');
+  if(!title)return bad(chal?'Say what the challenge is.':'Say what the bet is.','bTitle');
   if(!amt)return bad('Add an amount. It can be dollars or anything else.','bAmt');
   const say=m=>{if(!text||isPhone)toast(m)};
   if(!editing){
-    if(!toWho)return bad('Pick who the bet is for.');
-    const k=ref.child('items').push().key,to=toWho,b={title,amt,from:me,own:me,to,st:'sent',by:me,at:now()};
+    if(!toWho)return bad('Pick who it’s for, or invite somebody by text.');
+    if(toWho==='any')text=true;
+    const k=ref.child('items').push().key,to=toWho,b={title,amt,c:chal||null,from:me,own:me,to,st:'sent',by:me,at:now()};
     if(parent){b.on=parent.id;b.onT=parent.title}
-    ref.update({['items/'+k]:b,['log/'+ref.child('log').push().key]:ent('bet',b,to)}).then(()=>{say(to==='any'?'Your bet is up':'Bet sent to '+P(to));jump(k)}).catch(fail);
-    shut('betM');if(text)textBet({...b,id:k});return;
+    const place=()=>ref.update({['items/'+k]:b,['log/'+ref.child('log').push().key]:ent('bet',b,to)}).then(()=>{say(to==='any'?'It’s up':(b.c?'Challenge':'Bet')+' sent to '+P(to));jump(k)}).catch(fail);
+    if(to==='any'&&!isPhone){copy(betText({...b,id:k}),()=>{shut('betM');place();toast((chal?'Challenge':'Bet')+' is up and the invite is copied. Paste it into a text to your friend.')},()=>bad('The invite didn’t copy, so nothing was placed. Try again.'));return}
+    place();shut('betM');if(text)textBet({...b,id:k});return;
   }
   const b=editing,k=kind;if(title===b.title&&amt===b.amt)return bad('Change the bet or the amount first.','bAmt');
-  const same=x=>x.st===b.st&&x.title===b.title&&x.amt===b.amt&&x.from===b.from&&(k!=='counter'||x.to===me||x.to==='any');
+  const same=x=>x.st===b.st&&x.title===b.title&&x.amt===b.amt&&x.from===b.from&&!x.cx&&(k!=='counter'||x.to===me||x.to==='any');
   const to=other(b)==='any'||k==='counter'?b.from:other(b),pre={title,amt,own:own(b)};
   const patch=k==='edit'?{title,amt,pass:null}:{...pre,pass:null,st:'sent',from:me,to,pt:b.title,pa:b.amt,kept:null,...(k==='counter'?{cnt:(b.cnt||0)+1}:{chg:true})};
   move(b.id,same,patch,'Too late. That bet was changed or already taken.').then(logged(k==='edit'?'edit':k==='counter'?'counter':'ask',{...b,title,amt},k==='edit'?null:to)).then(ok=>ok&&say(k==='edit'?'Offer changed':k==='counter'?'Counter sent to '+P(to):'Sent to '+P(to)+' to agree'));
@@ -447,7 +490,12 @@ function lobby(msg){
   $('lbIOS').hidden=!(isIOS&&!standalone);
   if(msg){$('lbMsg').textContent=msg;$('lbMsg').hidden=false;$('lbCode').value=ROOM}
 }
-$('lbNew').onclick=()=>{const c=newCode();try{sessionStorage.setItem('tmb-new',c)}catch(e){}location.href='./?r='+c};
+function startNew(k,code){const c=code||newCode();if(!code)try{sessionStorage.setItem('tmb-new',c)}catch(e){}location.href='./?r='+c+'&new='+k}
+$('lobby').addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(!b)return;const k=b.dataset.new,l=roomsList();
+  if(!l.length)return startNew(k);
+  $('wList').innerHTML='<button type="button" data-c="">Somebody new</button>'+l.map(x=>`<button type="button" data-c="${esc(x.code)}"><b>${esc(x.code)}</b>${esc(x.name)}</button>`).join('');
+  $('wList').onclick=v=>{const t=v.target.closest('[data-c]');if(t)startNew(k,t.dataset.c)};open('whereM')});
+$('wNo').onclick=()=>shut('whereM');
 $('lbJoinF').onsubmit=e=>{e.preventDefault();const c=$('lbCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5){$('lbMsg').textContent='Group codes are 5 letters and numbers, like K7QPM.';$('lbMsg').hidden=false;return}location.href='./?r='+c};
 $('roomCode').textContent=ROOM;
 let qrLoad=null;const loadQR=()=>qrLoad||(qrLoad=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=()=>window.qrcode?res(window.qrcode):rej();s.onerror=()=>{qrLoad=null;rej()};document.head.appendChild(s)}));
@@ -464,10 +512,10 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 function askName(){
   const ids=Object.keys(people()),make=isNew()&&!R;
   const o=JUMP&&R&&R.items&&R.items[JUMP],live=o&&o.st==='sent';$('nOffer').hidden=!live;
-  if(live)$('nOffer').innerHTML=head(o,`<b>${esc(P(o.from))}</b> bets ${o.to==='any'?'you':esc(P(o.to))}`);
+  if(live)$('nOffer').innerHTML=head(o,`<b>${esc(P(o.from))}</b> ${o.c?'challenges':'bets'} ${o.to==='any'?'you':esc(P(o.to))}`);
   $('nBack').hidden=!ids.length;$('nPeople').innerHTML=ids.map(id=>`<button type="button" data-p="${esc(id)}">${esc(P(id))}</button>`).join('');
   $('nLab').textContent=ids.length?'New here? Add your name':'Your name';
-  $('nGroupW').hidden=!make;$('nGo').textContent=make?'Next':live?'See the bet':'Join the group';
+  $('nGroupW').hidden=!make;$('nGo').textContent=make?'Next':live?'See the '+noun(o):'Join the group';
   if(!$('nameM').classList.contains('open')){$('nName').value=LS.get('tmb-name')||'';open('nameM',ids.length?null:'nName')}
 }
 function iAm(id){me=id;LS.set('tmb-me-'+ROOM,id);shut('nameM');here();ready=false;if(R)got(R)}
@@ -479,7 +527,7 @@ $('nameF').onsubmit=e=>{
   LS.set('tmb-name',n);const first=!R,id=ref.child('people').push().key,p={n,at:now()},lk='log/'+ref.child('log').push().key,le={k:'join',w:id,at:now()};$('nGo').disabled=true;
   const w=R?ref.update({['people/'+id]:p,[lk]:le}):ref.update({name:$('nGroup').value.trim()||n+'’s group',host:id,created:now(),['people/'+id]:p,[lk]:le});
   me=joining=id;
-  w.then(()=>{try{sessionStorage.removeItem('tmb-new')}catch(e){}iAm(id);if(first)betForm('new')}).catch(er=>{me=joining='';$('nGo').disabled=false;bad('Couldn’t join ('+(er.code||er.message)+'). Try again.')});
+  w.then(()=>{try{sessionStorage.removeItem('tmb-new')}catch(e){}iAm(id)}).catch(er=>{me=joining='';$('nGo').disabled=false;bad('Couldn’t join ('+(er.code||er.message)+'). Try again.')});
 };
 let myOn=null;
 function here(){if(!uid||!me)return;myOn=ref.child('on/'+uid);myOn.onDisconnect().remove();myOn.set(me).catch(()=>{})}
@@ -491,7 +539,8 @@ function got(v){
   if(!me||!v.people[me]){me='';askName();return}
   if(ready&&was)diff(was,v);
   draw();
-  if(!ready){ready=true;const l=roomsList().filter(r=>r.code!==ROOM);l.unshift({code:ROOM,name:v.name||'Our bets'});LS.set('tmb-rooms',JSON.stringify(l.slice(0,12)));if(JUMP&&fresh===null){fresh=JUMP;setTimeout(()=>jump(JUMP),200)}}
+  if(!ready){ready=true;const l=roomsList().filter(r=>r.code!==ROOM);l.unshift({code:ROOM,name:v.name||'Our bets'});LS.set('tmb-rooms',JSON.stringify(l.slice(0,12)));if(want){const k=want;want='';history.replaceState(null,'','./?r='+ROOM);setTimeout(()=>betForm('new',null,k==='ch'),60)}
+    if(JUMP&&fresh===null){fresh=JUMP;setTimeout(()=>jump(JUMP),200)}}
 }
 
 /* ---------- start ---------- */
