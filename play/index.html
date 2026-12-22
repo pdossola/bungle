@@ -1248,6 +1248,94 @@ else{
     if(state)pickMode();
   });
 }
+
+/* alerts */
+window.ALERT_ADAPTER={hook:fn=>{const r0=render;render=function(){const out=r0.apply(this,arguments);try{fn()}catch(e){};return out}},game:'dice',title:'Bungle Dice',room:()=>ROOM,
+  myName:()=>{const p=state&&state.players.find(p=>p.uid&&p.uid===me.uid);return p?(p.nick||p.name||''):''},
+  snap:()=>{if(!state||mode==='local'||mode==='missing')return null;const g=calc(state),c=g.cur;
+    return {players:[],myUid:me.uid,seats:state.players.map((p,i)=>[p.id,{uid:p.uid,name:p.nick||p.name||('Player '+(i+1))}]),
+      turnKey:c?c.id+':'+state.turns.length:'none',myTurn:!!(c&&c.uid&&c.uid===me.uid),turnMsg:'🎲 Your turn to roll!'}}};
+/* ---------- alerts: someone joined, your turn (works while the game is open) ---------- */
+(function(){
+  const A=window.ALERT_ADAPTER; if(!A||!A.room()) return;
+  const ROOMC=A.room(), LS='alerts-'+A.game;
+  let on=true; try{on=localStorage.getItem(LS)!=='off'}catch(e){}
+  const css=document.createElement('style');
+  css.textContent=`.altoast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translate(-50%,-140%);z-index:9999;max-width:min(92vw,440px);padding:12px 18px;border-radius:14px;border:3px solid #000;box-shadow:4px 4px 0 #000;font:800 17px/1.3 system-ui,sans-serif;text-align:center;transition:transform .35s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+.altoast.show{transform:translate(-50%,0)}
+.altoast.turn{background:#F5B82E;color:#110F1A}.altoast.join{background:#FFF4E0;color:#110F1A}
+.tbtn.bell[aria-pressed=false]{opacity:.7}
+.mesel{border:2px solid #000;border-radius:10px;padding:6px 8px;font:700 14px system-ui,sans-serif;min-height:40px;max-width:170px}`;
+  document.head.appendChild(css);
+  const toastEl=document.createElement('div');toastEl.className='altoast';toastEl.setAttribute('role','status');toastEl.setAttribute('aria-live','polite');document.body.appendChild(toastEl);
+  let tT=0;
+  function toast(msg,kind){toastEl.textContent=msg;toastEl.className='altoast '+kind;void toastEl.offsetWidth;toastEl.classList.add('show');clearTimeout(tT);tT=setTimeout(()=>toastEl.classList.remove('show'),kind==='turn'?5000:3500)}
+  let ac=null;
+  const unlock=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}};
+  addEventListener('pointerdown',unlock,{once:false,passive:true});
+  function beep(kind){
+    if(!ac) return;
+    const notes=kind==='turn'?[[660,0],[880,.14],[1175,.28]]:[[523,0],[784,.12]];
+    notes.forEach(([f,t])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0.0001,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(0.25,ac.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(0.0001,ac.currentTime+t+.22);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.25)});
+  }
+  const baseTitle=document.title;let flashT=0;
+  function flash(msg){clearInterval(flashT);if(!document.hidden)return;let k=0;flashT=setInterval(()=>{document.title=(k++%2)?baseTitle:'● '+msg;if(!document.hidden){clearInterval(flashT);document.title=baseTitle}},1000)}
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){clearInterval(flashT);document.title=baseTitle}});
+  function sys(title,body){
+    if(!document.hidden||!('Notification' in window)||Notification.permission!=='granted') return;
+    const opt={body,icon:'icon-192.png',badge:'icon-192.png',tag:A.game+'-'+ROOMC,renotify:true};
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(title,opt):new Notification(title,opt)).catch(()=>{try{new Notification(title,opt)}catch(e){}});
+    else try{new Notification(title,opt)}catch(e){}
+  }
+  function alertMe(kind,msg){
+    if(!on) return;
+    toast(msg,kind);beep(kind);
+    if(navigator.vibrate) try{navigator.vibrate(kind==='turn'?[200,100,200]:120)}catch(e){}
+    flash(msg);sys(A.title,msg);
+  }
+  window.__alert=alertMe;
+  /* bell button */
+  const bell=document.createElement('button');bell.type='button';bell.className='tbtn bell';
+  const paint=()=>{bell.textContent=on?'🔔 Alerts on':'🔕 Alerts off';bell.setAttribute('aria-pressed',on?'true':'false')};paint();
+  bell.onclick=()=>{unlock();on=!on;try{localStorage.setItem(LS,on?'on':'off')}catch(e){};paint();
+    if(on&&'Notification' in window&&Notification.permission==='default') Notification.requestPermission().catch(()=>{});
+    if(on) toast('Alerts on — you’ll hear when someone joins and when it’s your turn','join')};
+  const inv=document.getElementById('inviteBtn'); if(inv) inv.insertAdjacentElement('afterend',bell);
+  /* "I'm…" picker (games without seats) */
+  let meSel=null;
+  if(A.pickMe){
+    meSel=document.createElement('select');meSel.className='mesel';meSel.setAttribute('aria-label','Which player are you?');
+    meSel.onchange=()=>{try{localStorage.setItem('alerts-me-'+A.game+'-'+ROOMC,meSel.value)}catch(e){};lastTurn=null;check();presenceName()};
+    bell.insertAdjacentElement('afterend',meSel);
+  }
+  const myPick=()=>{try{return localStorage.getItem('alerts-me-'+A.game+'-'+ROOMC)||''}catch(e){return ''}};
+  /* presence: who is in the room */
+  let pRef=null,myRef=null,uidNow='';
+  let lastN=null;function presenceName(){const n=A.myName(myPick())||'';if(myRef&&n!==lastN){lastN=n;myRef.update({n}).catch(()=>{})}}
+  function startPresence(uid){
+    if(!window.firebase||!firebase.apps||!firebase.apps.length||uidNow===uid) return;
+    uidNow=uid;
+    const db=firebase.database();pRef=db.ref('rooms/'+ROOMC+'/presence');myRef=pRef.child(uid);
+    db.ref('.info/connected').on('value',s=>{if(s.val()===true){myRef.onDisconnect().remove();myRef.set({n:A.myName(myPick())||'',at:firebase.database.ServerValue.TIMESTAMP})}});
+    pRef.once('value').then(snap=>{
+      const seen=new Set(Object.keys(snap.val()||{}));
+      pRef.on('child_added',c=>{if(seen.has(c.key)||c.key===uid)return;seen.add(c.key);const n=(c.val()||{}).n;alertMe('join',(n?n:'Someone')+' joined the game')});
+      pRef.on('child_removed',c=>seen.delete(c.key));
+    }).catch(()=>{});
+  }
+  /* turn + seat changes, checked after every redraw */
+  let lastTurn=null,lastSeats=null,lastPlayers='';
+  function check(){
+    const s=A.snap(myPick()); if(!s) return;
+    if(meSel){const key=s.players.map(p=>p.id+':'+p.name).join('|');if(key!==lastPlayers){lastPlayers=key;const v=myPick();meSel.innerHTML='<option value="">I’m… (for turn alerts)</option>'+s.players.map(p=>`<option value="${p.id}"${p.id===v?' selected':''}>I’m ${p.name.replace(/[<>&"]/g,'')}</option>`).join('')}}
+    if(s.seats){const now=new Map(s.seats);if(lastSeats){for(const [id,who] of now){if(who.uid&&who.uid!==s.myUid&&(!lastSeats.get(id)||!lastSeats.get(id).uid))alertMe('join',who.name+' took a seat')}}lastSeats=now}
+    if(s.turnKey!==lastTurn){const first=lastTurn===null;lastTurn=s.turnKey;if(!first&&s.myTurn)alertMe('turn',s.turnMsg)}
+    if(s.myUid) startPresence(s.myUid);
+    presenceName();
+  }
+  A.hook(check);
+})();
+
 }
 </script>
 
