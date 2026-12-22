@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bungle Dice — a Zonk Dice Game</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect x=%228%22 y=%228%22 width=%2284%22 height=%2284%22 rx=%2218%22 fill=%22%23C8321C%22/%3E%3Cg fill=%22%23fff%22%3E%3Ccircle cx=%2230%22 cy=%2230%22 r=%229%22/%3E%3Ccircle cx=%2270%22 cy=%2230%22 r=%229%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%229%22/%3E%3Ccircle cx=%2230%22 cy=%2270%22 r=%229%22/%3E%3Ccircle cx=%2270%22 cy=%2270%22 r=%229%22/%3E%3C/g%3E%3C/svg%3E">
@@ -1326,5 +1326,10 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
 })();
 </script>
 
+<style>
+/* keep the header clear of the iPhone notch / status bar (wins over the phone layout rules) */
+.top{padding-top:max(12px,env(safe-area-inset-top))!important;padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
+@media (orientation:landscape) and (max-height:560px){.top{padding-top:max(4px,env(safe-area-inset-top))!important;padding-left:max(10px,env(safe-area-inset-left))!important;padding-right:max(10px,env(safe-area-inset-right))!important}}
+</style>
 </body>
 </html>
