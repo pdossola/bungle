@@ -1276,9 +1276,12 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
   .side{display:contents}
   .side>.card{flex:1 1 100%;max-width:none}
   #entry{order:1}
-  .main{order:2;flex-basis:100%}
+  .main{display:contents}
+  .main>*{order:2;flex:1 1 100%;min-width:0}
+  .main>#dicecard{order:0}
   .side>.card:not(#entry){order:3}
-  body.ro .main{order:0}
+  body.ro .main>*{order:0}
+  body.ro .main>#dicecard{order:-1}
   .xs{grid-template-columns:minmax(0,1fr)}
   .brand{flex-wrap:wrap;row-gap:4px}
   .logo{font-size:38px}
