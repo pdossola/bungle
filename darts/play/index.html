@@ -266,7 +266,7 @@ body.tv .pts span.now{font-size:clamp(40px,5vw,90px)}
 <div class="modal" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupT">
   <div class="dlg">
     <h2 id="setupT">Players &amp; setup</h2>
-    <label class="f">Game name<input id="sName" maxlength="60" placeholder="e.g. Thursday Darts"></label>
+    <label class="f">Group name<input id="sName" maxlength="60" placeholder="e.g. Thursday Darts"></label>
     <label class="f">Date<input id="sDate" maxlength="30"></label>
     <div class="f">Numbers on the board</div>
     <div class="seg" id="sMode">
@@ -302,6 +302,12 @@ body.lobby .wrap,body.lobby .top>*:not(.brand){display:none!important}
 .lbroom{display:flex;gap:12px;align-items:baseline;padding:10px 4px;border-top:1px solid rgba(241,238,226,.2);color:var(--chalk);text-decoration:none}
 .lbroom b{font-family:var(--sketch);letter-spacing:.08em;color:var(--yellow);font-size:18px}
 .lbroom span{color:var(--chalk2);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbname{display:block;font-weight:800;margin:0 0 6px}
+#lbName{width:100%;min-height:52px;padding:0 14px;margin:0 0 12px;font:inherit;font-size:18px;font-weight:700;border:2px solid #000;border-radius:10px;background:#1a1410;color:var(--chalk)}
+.lbroom{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center}
+.lbroom strong{font-size:18px;overflow-wrap:anywhere;}
+.lbroom span{grid-column:1}
+.lbroom b{grid-column:2;grid-row:1/span 2;font-size:14px;}
 .lbnote{font-size:14px;color:var(--chalk2);margin:0}
 #ivCode{font:700 46px/1 var(--sketch);letter-spacing:.16em;color:var(--yellow);text-align:center;margin:8px 0 10px}
 #ivQR{width:220px;max-width:70%;margin:0 auto 12px;background:#fff;padding:6px;border-radius:10px}
@@ -313,6 +319,7 @@ body.lobby .wrap,body.lobby .top>*:not(.brand){display:none!important}
     <div class="card">
       <h2>Play Cricket Ticket</h2>
       <p class="lbnote" style="margin-bottom:14px">Start a room, then send friends the code or link. Everyone watches the chalkboard live on their own phone or TV.</p>
+      <label class="lbname" for="lbName">Name your group</label><input id="lbName" maxlength="40" placeholder="Thursday crew" autocomplete="off">
       <button class="lbbig" type="button" id="lbNew">Start a new game</button>
     </div>
     <div class="card">
@@ -579,14 +586,14 @@ $('sSave').onclick=()=>{
 $('newBtn').onclick=()=>$('confirm').classList.add('open');
 $('cNo').onclick=()=>$('confirm').classList.remove('open');
 $('cRe').onclick=()=>{commit(s=>{s.turns=[];s.date=today()});$('confirm').classList.remove('open')};
-$('cYes').onclick=()=>{commit(s=>{const b=blank();if(s.host)b.host=s.host;if(s.openKeep)b.openKeep=true;for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open');$('setupBtn').click()};
+$('cYes').onclick=()=>{commit(s=>{const b=blank();b.name=s.name||'';if(s.host)b.host=s.host;if(s.openKeep)b.openKeep=true;for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open');$('setupBtn').click()};
 
 
 /* ---------- rooms: lobby, invite, install ---------- */
 const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode(){const a=new Uint32Array(5);crypto.getRandomValues(a);return [...a].map(x=>CODECH[x%CODECH.length]).join('')}
 function roomsList(){try{return JSON.parse(localStorage.getItem('darts-rooms')||'[]')}catch(e){return []}}
-function remember(){if(!ROOM||!state)return;const l=roomsList().filter(r=>r.code!==ROOM);l.unshift({code:ROOM,name:state.name||'Darts night',who:(state.players||[]).map((p,i)=>p.name||'Player '+(i+1)).join(', '),at:Date.now()});try{localStorage.setItem('darts-rooms',JSON.stringify(l.slice(0,8)))}catch(e){}}
+function remember(){if(!ROOM||!state)return;const l=roomsList().filter(r=>r.code!==ROOM);l.unshift({code:ROOM,name:state.name||'Darts night',who:(state.players||[]).map((p,i)=>p.name||'Player '+(i+1)).join(', '),at:Date.now()});try{localStorage.setItem('darts-rooms',JSON.stringify(l.slice(0,20)))}catch(e){}}
 function roomURL(c){return location.origin+location.pathname+'?r='+(c||ROOM)}
 function goRoom(c,isNew){if(isNew){try{sessionStorage.setItem('darts-new',c)}catch(e){}}location.href='./?r='+c}
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -594,7 +601,7 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 function showLobby(){
   document.body.classList.add('lobby');
   const l=roomsList();
-  $('lbRecent').innerHTML=l.length?`<h2>Your games</h2>`+l.map(r=>`<a class="lbroom" href="./?r=${esc(r.code)}"><b>${esc(r.code)}</b><span>${esc(r.name)}${r.who?' · '+esc(r.who):''}</span></a>`).join(''):'';
+  $('lbRecent').innerHTML=l.length?`<h2>Your groups</h2>`+l.map(r=>`<a class="lbroom" href="./?r=${esc(r.code)}"><strong>${esc(r.name)}</strong><span>${r.who?esc(r.who):''}</span><b>${esc(r.code)}</b></a>`).join(''):'';
   $('lbRecent').hidden=!l.length;
   $('lbIOS').hidden=!(isIOS&&!standalone);
 }
@@ -603,7 +610,8 @@ function showMissing(){
   $('lbMsg').textContent='There’s no darts game with code '+ROOM+'. Check the code, or start a new game.';$('lbMsg').hidden=false;
   $('lbCode').value=ROOM;
 }
-$('lbNew').onclick=()=>goRoom(newCode(),true);
+$('lbNew').onclick=()=>{try{sessionStorage.setItem('darts-newname',$('lbName').value.trim())}catch(e){}goRoom(newCode(),true)};
+$('lbName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('lbNew').click()}});
 $('lbJoinF').addEventListener('submit',e=>{e.preventDefault();const c=$('lbCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){$('lbMsg').textContent='Room codes are 5 letters and numbers, like K7QPM.';$('lbMsg').hidden=false;return}goRoom(c,false)});
 $('roomCode').textContent=ROOM;
 $('inviteBtn').hidden=!ROOM;
@@ -645,7 +653,7 @@ else{
       if(!v&&!state){
         let mine=false;try{mine=sessionStorage.getItem('darts-new')===ROOM}catch(e){}
         if(mine){
-          const b=blank();b.host=myUid;b.created=Date.now();state=b;
+          const b=blank();b.host=myUid;b.created=Date.now();try{b.name=sessionStorage.getItem('darts-newname')||'';sessionStorage.removeItem('darts-newname')}catch(e){}state=b;
           ref.set(b).then(()=>{try{sessionStorage.removeItem('darts-new')}catch(e){};setTimeout(()=>$('setupBtn').click(),150)}).catch(er=>note('Couldn’t start the room ('+(er.code||er.message)+').'));
           pickMode();return;
         }
