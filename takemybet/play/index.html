@@ -113,8 +113,8 @@ h2{font-family:var(--big);font-size:42px;line-height:.9;letter-spacing:.01em;col
 @media(min-width:620px){.modal{align-items:center}.dlg{border-bottom:1px solid var(--line);padding:30px 30px 28px}}
 .dlg h2{font-size:46px;border:0;padding:0;margin-bottom:18px}
 .dlg label,.lab{display:block;font-weight:700;margin:20px 0 8px}
-.dlg input,.lb input{width:100%;min-height:54px;border:1px solid rgba(246,242,232,.45);background:#191815;color:var(--ink);padding:0 14px;font-size:18px;font-weight:600}
-.dlg input:focus,.lb input:focus{outline:2px solid var(--yel);outline-offset:0;border-color:transparent}
+.dlg input,.dlg textarea,.lb input{width:100%;min-height:54px;border:1px solid rgba(246,242,232,.45);background:#191815;color:var(--ink);padding:0 14px;font-size:18px;font-weight:600}
+.dlg input:focus,.dlg textarea:focus,.lb input:focus{outline:2px solid var(--yel);outline-offset:0;border-color:transparent}
 input::placeholder{color:#99958a;font-weight:500}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{max-width:100%;text-transform:none;letter-spacing:.01em;font-size:16px}
@@ -125,6 +125,9 @@ input::placeholder{color:#99958a;font-weight:500}
 .row .b1{font-size:15px}
 .row.sub{margin-top:10px}
 .err{border-left:3px solid var(--red);color:#ffb3a1;padding:6px 12px;font-weight:600;margin-top:14px}
+.dlg textarea{font-family:inherit;line-height:1.4;padding:12px 14px;border-radius:0;resize:none;display:block}
+.rub{border-left:3px solid var(--yel);padding:1px 0 1px 12px;margin-top:12px;font-weight:700;color:var(--ink)}
+.by{background:var(--yel);border-color:var(--yel);color:var(--blk);font-weight:800}
 .hint{font-size:15px;color:var(--dim);margin-top:10px}
 #ivQR{width:200px;max-width:65%;margin:0 0 16px;background:#fff;padding:6px}
 #ivQR svg{display:block;width:100%;height:auto}
@@ -243,6 +246,15 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
   <div class="row sub"><button class="b2" type="button" id="bApp">In the app only</button><button class="b2" type="button" id="bNo">Cancel</button></div>
 </form></div>
 
+<div class="modal" id="rubM" role="dialog" aria-modal="true" aria-labelledby="rT"><div class="dlg">
+  <h2 id="rT">Rub it in</h2>
+  <p id="rWho"></p>
+  <label for="rTxt">Say it like this, or make it yours</label><textarea id="rTxt" rows="4" maxlength="200"></textarea>
+  <div class="row sub"><button class="b2" type="button" id="rNext">Give me another line</button></div>
+  <div class="row"><button class="b1" type="button" id="rText"></button><button class="by" type="button" id="rRe">Add a rematch</button></div>
+  <div class="row sub"><button class="b2" type="button" id="rApp">In the app only</button><button class="b2" type="button" id="rNo">Be nice</button></div>
+</div></div>
+
 <div class="modal" id="invite" role="dialog" aria-modal="true" aria-labelledby="ivT"><div class="dlg">
   <h2 id="ivT">Invite friends</h2>
   <p>Only people with this link can get in. Send it to friends you want in the group, or let them scan it.</p>
@@ -269,7 +281,7 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 const newKey=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>CODECH[x%CODECH.length]).join('');
 const invited=v=>(v.key&&Q.get('k')===v.key)||!!(JUMP&&v.items&&v.items[JUMP]);
 const isNew=()=>{try{return sessionStorage.getItem('tmb-new')===ROOM}catch(e){return false}};
-let R=null,me=LS.get('tmb-me-'+ROOM)||'',uid='',ref=null,ready=false,fresh=null,picking='',editing=null,kind='new',parent=null,allHist=false,joining='',chal=false,want=Q.get('new')||'',toWho='',lastFocus=null;
+let R=null,me=LS.get('tmb-me-'+ROOM)||'',uid='',ref=null,ready=false,fresh=null,picking='',editing=null,kind='new',parent=null,allHist=false,joining='',chal=false,rem=null,boast='',rubB=null,want=Q.get('new')||'',toWho='',lastFocus=null;
 const people=()=>(R&&R.people)||{}, P=id=>(people()[id]||{}).n||'Someone', nm=id=>id===me?'You':P(id);
 const items=()=>Object.entries((R&&R.items)||{}).filter(([,b])=>b&&b.title&&b.from&&b.st!=='off').map(([id,b])=>({...b,id}));
 const inIt=b=>b.from===me||b.to===me, other=b=>b.from===me?b.to:b.from, own=b=>b.own||b.from, noun=b=>b&&b.c?'challenge':'bet';
@@ -282,8 +294,8 @@ function open(id,f){lastFocus=document.activeElement;$(id).classList.add('open')
 function shut(id){$(id).classList.remove('open');if(lastFocus&&lastFocus.isConnected)lastFocus.focus()}
 document.addEventListener('keydown',e=>{const m=document.querySelector('.modal.open');if(!m)return;
   if(e.key==='Escape'&&m.id!=='nameM')shut(m.id);
-  if(e.key==='Tab'){const f=[...m.querySelectorAll('button,input')].filter(x=>x.offsetParent&&!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){z.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===z){a.focus();e.preventDefault()}}});
-for(const id of ['betM','invite','whereM'])$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))shut(id)});
+  if(e.key==='Tab'){const f=[...m.querySelectorAll('button,input,textarea')].filter(x=>x.offsetParent&&!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){z.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===z){a.focus();e.preventDefault()}}});
+for(const id of ['betM','invite','whereM','rubM'])$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))shut(id)});
 let tT=0;
 function toast(msg,hot,undo){const t=$('toast'),b=t.querySelector('button');t.querySelector('span').textContent=msg;b.hidden=!undo;b.onclick=()=>{t.classList.remove('show');undo&&undo()};t.className='toast show'+(hot?' hot':'');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),undo?7000:hot?5500:3500)}
 const fail=e=>toast('That didn’t save ('+((e&&(e.code||e.message))||'no connection')+'). Try again.');
@@ -313,11 +325,12 @@ function diff(a,b){
     if(n.st==='sent'){
       const again=o&&(o.title!==n.title||o.amt!==n.amt||o.st!=='sent'||o.from!==n.from);
       if(o&&!again){if(n.from===me&&Object.keys(n.pass||{}).length>Object.keys(o.pass||{}).length)alertMe(who+' passed on “'+n.title+'”');continue}
-      if(n.to===me)alertMe(o&&o.st==='open'?who+' wants to change it to '+what:n.cnt&&o?who+' countered: '+what:n.c?who+' challenges you: '+n.title+', for '+n.amt:who+' bets you '+what,true);
+      if(n.to===me)alertMe(o&&o.st==='open'?who+' wants to change it to '+what:n.cnt&&o?who+' countered: '+what:n.re?who+' wants a rematch: '+what:n.c?who+' challenges you: '+n.title+', for '+n.amt:who+' bets you '+what,true);
       else if(n.to==='any'&&!o)alertMe(n.c?who+' challenges anyone: '+n.title+', for '+n.amt:who+' bets anyone '+what,true);
       continue}
     if(o&&n.st==='off'){if(o.st!=='off'&&(n.from===me||n.to===me))alertMe(o.st==='sent'||o.st==='no'?who+' cancelled the offer: '+what:who+' agreed. '+what+' is cancelled',true);continue}
     if(o&&(n.from===me||n.to===me)&&o.st===n.st&&(o.cx||'')!==(n.cx||'')){if(n.cx)alertMe(who+' wants to cancel '+what,true);else alertMe(o.cx===me?who+' said no to cancelling. '+what+' is still on':who+' no longer wants to cancel “'+n.title+'”');continue}
+    if(o&&n.rub&&n.rub!==o.rub&&(n.from===me||n.to===me)){alertMe(who+': “'+n.rub+'”',true);continue}
     if(!o||o.st===n.st||!(n.from===me||n.to===me))continue;
     if(n.st==='open')alertMe(o.chg&&n.kept?who+' kept the bet as it was: '+what:o.st==='done'?who+' reopened “'+n.title+'”':who+(n.c?' accepted your challenge: ':' took your bet: ')+what,true);
     else if(n.st==='no')alertMe(who+' passed on “'+n.title+'”');
@@ -326,7 +339,7 @@ function diff(a,b){
 }
 
 /* ---------- drawing ---------- */
-const sideTag=b=>b.on?`<p class="tagl">Side bet on “${esc(((R.items||{})[b.on]||{}).title||b.onT||'')}”</p>`:b.c?'<p class="tagl">Challenge</p>':'';
+const sideTag=b=>b.on?`<p class="tagl">Side bet on “${esc(((R.items||{})[b.on]||{}).title||b.onT||'')}”</p>`:b.re?'<p class="tagl">Rematch</p>':b.c?'<p class="tagl">Challenge</p>':'';
 const head=(b,meta)=>`${sideTag(b)}<div class="hd"><div><h3>${esc(b.title)}</h3><p class="meta">${meta}</p></div><div class="amt${b.amt.length>6?' long':''}">${esc(b.amt)}</div></div>`;
 const B=(act,id,cls,txt,x)=>`<button type="button" class="${cls}" data-a="${act}" data-id="${esc(id)}"${x?` data-x="${esc(x)}"`:''}>${esc(txt)}</button>`;
 const canShare=()=>!!navigator.share;
@@ -341,7 +354,7 @@ function draw(){
   const wait=L.filter(b=>(b.st==='sent'&&!ask.includes(b))||(b.st==='no'&&b.from===me));
   const done=L.filter(b=>b.st==='done').sort((a,b)=>(b.end||0)-(a.end||0));
   $('secAsk').hidden=!ask.length&&!cxs.length;
-  paint('ask',cxs.map(b=>`<article class="card ask" id="c-${esc(b.id)}">${head(b,`<b>${esc(P(b.cx))}</b> wants to cancel this ${noun(b)}. It only comes off if you agree.`)}<div class="acts">${B('cxyes',b.id,'b1','Agree to cancel')}${B('cxno',b.id,'b2',b.st==='done'?'Keep the result':'Keep it on')}</div></article>`).join('')+ask.map(b=>`<article class="card ask" id="c-${esc(b.id)}">${head(b,`<b>${esc(P(b.from))}</b> ${b.to==='any'?(b.c?'challenges anyone. First to accept gets it.':'bets anyone. First to take it gets it.'):b.chg?`wants to change your ${noun(b)}. It was ${esc(b.pa)} on “${esc(b.pt)}”.`:b.cnt?`countered. It was ${esc(b.pa)} on “${esc(b.pt)}”.`:b.c?'challenges you':'bets you'}${(b.cnt||b.chg)&&!b.c?` ${own(b)===me?'Still your call.':'Still '+esc(P(own(b)))+'’s call.'}`:''}`)}<div class="acts">${B('take',b.id,'b1',b.chg?'Agree':b.c?'Accept':'Take the bet')}${b.chg?'':B('counter',b.id,'b2','Counter')}${b.to===me||b.to==='any'?B('pass',b.id,'b2',b.chg?'Keep it as it was':'No thanks'):''}</div></article>`).join(''));
+  paint('ask',cxs.map(b=>`<article class="card ask" id="c-${esc(b.id)}">${head(b,`<b>${esc(P(b.cx))}</b> wants to cancel this ${noun(b)}. It only comes off if you agree.`)}<div class="acts">${B('cxyes',b.id,'b1','Agree to cancel')}${B('cxno',b.id,'b2',b.st==='done'?'Keep the result':'Keep it on')}</div></article>`).join('')+ask.map(b=>`<article class="card ask" id="c-${esc(b.id)}">${head(b,`<b>${esc(P(b.from))}</b> ${b.to==='any'?(b.c?'challenges anyone. First to accept gets it.':'bets anyone. First to take it gets it.'):b.chg?`wants to change your ${noun(b)}. It was ${esc(b.pa)} on “${esc(b.pt)}”.`:b.re&&!b.cnt?'wants a rematch.':b.cnt?`countered. It was ${esc(b.pa)} on “${esc(b.pt)}”.`:b.c?'challenges you':'bets you'}${(b.cnt||b.chg||b.re)&&!b.c?` ${own(b)===me?'Still your call.':'Still '+esc(P(own(b)))+'’s call.'}`:''}`)}${b.say&&!b.cnt&&b.to===me?`<p class="rub">“${esc(b.say)}”</p>`:''}<div class="acts">${B('take',b.id,'b1',b.chg?'Agree':b.c?'Accept':'Take the bet')}${b.chg?'':B('counter',b.id,'b2','Counter')}${b.to===me||b.to==='any'?B('pass',b.id,'b2',b.chg?'Keep it as it was':'No thanks'):''}</div></article>`).join(''));
   $('openH').textContent=opn.length?'Open bets ('+opn.length+')':'Open bets';
   paint('open',opn.map(b=>{const mine=inIt(b);
     const acts=!mine?`<div class="acts">${B('side',b.id,'b2','Side bet')}</div>`:b.cx?`<div class="acts"><span class="q">Waiting on ${esc(P(other(b)))} to agree to cancel.</span>${B('cxback',b.id,'b2','Never mind, keep it')}</div>`:picking===b.id?`<div class="acts"><span class="q">Who won?</span>${B('win',b.id,'b1','I did',me)}${B('win',b.id,'b1',P(other(b)),other(b))}${B('win',b.id,'b2','Push','push')}${B('unpick',b.id,'b3','Not yet')}</div>`:`<div class="acts four">${B('pick',b.id,'b1','Settle it')}${B('side',b.id,'b2','Side bet')}${B('edit',b.id,'b2 sp','Change')}${B('cx',b.id,'bx','Cancel '+noun(b))}</div>`;
@@ -352,7 +365,7 @@ function draw(){
   $('secDone').hidden=!done.length;
   paint('done',done.map(b=>{const lose=b.win===b.from?b.to:b.from,mine=inIt(b);
     const m=b.win==='push'?`Push between ${esc(nm(b.from))} and ${esc(b.to===me?'you':P(b.to))}`:`<b>${esc(nm(b.win))}</b> beat <b>${esc(lose===me?'you':P(lose))}</b>${b.paid?'. All squared up.':''}`;
-    return `<article class="card done" id="${cxs.includes(b)?'d':'c'}-${esc(b.id)}">${head(b,m)}${mine&&b.cx?`<p class="meta">${b.cx===me?'Waiting on '+esc(P(other(b)))+' to agree to cancel.':esc(P(b.cx))+' wants to cancel this. Answer it at the top.'}</p>${b.cx===me?`<div class="acts">${B('cxback',b.id,'b2','Never mind, keep it')}</div>`:''}`:mine?`<div class="acts">${mine&&b.win!=='push'?B('paid',b.id,'b2',b.paid?'Not squared up':'Squared up'):''}${B('reopen',b.id,'b2','Reopen')}${B('cx',b.id,'bx','Cancel '+noun(b))}</div>`:''}</article>`}).join(''));
+    return `<article class="card done" id="${cxs.includes(b)?'d':'c'}-${esc(b.id)}">${head(b,m)}${b.rub&&b.win!=='push'?`<p class="rub">“${esc(b.rub)}”</p>`:''}${mine&&b.cx?`<p class="meta">${b.cx===me?'Waiting on '+esc(P(other(b)))+' to agree to cancel.':esc(P(b.cx))+' wants to cancel this. Answer it at the top.'}</p>${b.cx===me?`<div class="acts">${B('cxback',b.id,'b2','Never mind, keep it')}</div>`:''}`:mine?`<div class="acts four">${b.win===me?B('rub',b.id,'by','Rub it in'):B('re',b.id,'by','Rematch')}${b.win!=='push'?B('paid',b.id,'b2',b.paid?'Not squared up':'Squared up'):''}${B('reopen',b.id,'b2','Reopen')}${B('cx',b.id,'bx','Cancel '+noun(b))}</div>`:''}</article>`}).join(''));
   const live=new Set(Object.values(R.on||{}));
   paint('rec',Object.keys(people()).map(id=>({id,w:done.filter(b=>b.win===id).length,l:done.filter(b=>b.win!=='push'&&b.win!==id&&(b.from===id||b.to===id)).length})).sort((a,b)=>(b.w-b.l)-(a.w-a.l)||b.w-a.w||P(a.id).localeCompare(P(b.id))).map(r=>`<tr><td><span class="dot${live.has(r.id)?' on':''}" title="${live.has(r.id)?'Here now':'Away'}"></span>${esc(P(r.id))}${r.id===me?' (you)':''}</td><td>${r.w}</td><td>${r.l}</td></tr>`).join(''));
   drawHist();
@@ -362,7 +375,8 @@ function draw(){
 function line(h){const w=`<b>${esc(nm(h.w))}</b>`,o=h.o==='any'?'anyone':h.o?esc(h.o===me?'you':P(h.o)):'',q=`<b>${esc(h.a)}</b> on “${esc(h.t)}”`,sd=h.s?' as a side bet':'';
   switch(h.k){
     case 'join':return w+' joined';
-    case 'bet':return h.c?`${w} challenged ${o}: <b>${esc(h.t)}</b>, for <b>${esc(h.a)}</b>`:`${w} bet ${o} ${q}${sd}`;
+    case 'rub':return `${w} rubbed it in: “${esc(h.x)}”`;
+    case 'bet':return h.re?`${w} asked ${o} for a rematch: ${q}`:h.c?`${w} challenged ${o}: <b>${esc(h.t)}</b>, for <b>${esc(h.a)}</b>`:`${w} bet ${o} ${q}${sd}`;
     case 'counter':return `${w} countered ${o} with ${q}`;
     case 'take':return `${w} took ${q} against ${o}`;
     case 'pass':return `${w} passed on ${q}`;
@@ -391,7 +405,7 @@ $('histAll').onclick=()=>{allHist=!allHist;drawHist()};
 /* ---------- actions ---------- */
 const now=()=>firebase.database.ServerValue.TIMESTAMP, it=id=>ref.child('items/'+id);
 /* only goes through if the bet is still in the state the person was looking at */
-const ent=(k,b,o,x)=>({k,w:me,t:b.title,a:b.amt,at:now(),o:o||null,x:x||null,s:b.on?true:null,c:b.c||null});
+const ent=(k,b,o,x)=>({k,w:me,t:b.title,a:b.amt,at:now(),o:o||null,x:x||null,s:b.on?true:null,re:b.re||null,c:b.c||null});
 const log=(...a)=>ref.child('log').push(ent(...a)).catch(()=>{});
 const logged=(...a)=>ok=>{if(ok)log(...a);return ok};
 function move(id,from,patch,late){return it(id).transaction(b=>{if(b===null)return b;if(!from(b))return;return {...b,...patch,by:me}}).then(r=>{if(!r.committed||!r.snapshot.val()){toast(late||'That bet just changed.');return false}return true}).catch(fail)}
@@ -404,9 +418,11 @@ document.querySelector('main').addEventListener('click',e=>{
   if(a==='side')betForm('side',b);
   if(a==='pick'){picking=id;draw();const f=$('c-'+id).querySelector('[data-a=win]');f&&f.focus()}
   if(a==='unpick'){picking='';draw()}
-  if(a==='win'){picking='';move(id,x=>x.st==='open'&&!x.cx,{st:'done',win:t.dataset.x,end:now(),paid:null}).then(logged('win',b,other(b),t.dataset.x)).then(ok=>ok&&toast(t.dataset.x===me?'Nice. You won '+b.amt+'.':t.dataset.x==='push'?'Called a push.':P(t.dataset.x)+' won '+b.amt+'.'))}
+  if(a==='win'){picking='';move(id,x=>x.st==='open'&&!x.cx,{st:'done',win:t.dataset.x,end:now(),paid:null}).then(logged('win',b,other(b),t.dataset.x)).then(ok=>{if(!ok)return;if(t.dataset.x===me)return rubIn({...b,st:'done',win:me});toast(t.dataset.x==='push'?'Called a push.':P(t.dataset.x)+' won '+b.amt+'.')})}
+  if(a==='rub')rubIn(b);
+  if(a==='re')betForm('re',b);
   if(a==='paid')move(id,x=>x.st==='done',{paid:b.paid?null:true}).then(logged(b.paid?'unpaid':'paid',b));
-  if(a==='reopen')move(id,x=>x.st==='done'&&!x.cx,{st:'open',win:null,end:null,paid:null}).then(logged('reopen',b));
+  if(a==='reopen')move(id,x=>x.st==='done'&&!x.cx,{st:'open',win:null,end:null,paid:null,rub:null}).then(logged('reopen',b));
   if(a==='any')move(id,x=>x.st==='no',{st:'sent',to:'any',cnt:null,pt:null,pa:null,own:me}).then(logged('any',b)).then(ok=>{if(ok&&!isPhone)textBet({...b,to:'any',cnt:null})});if(a==='any'&&isPhone)textBet({...b,to:'any',cnt:null});
   if(a==='edit')betForm(b.st==='open'?'change':'edit',b);
   if(a==='share')textBet(b);
@@ -423,11 +439,44 @@ function copy(v,ok,no){(navigator.clipboard?navigator.clipboard.writeText(v):Pro
 function keep(b){move(b.id,x=>x.st==='sent'&&x.chg,{st:'open',title:b.pt,amt:b.pa,chg:null,pt:null,pa:null,kept:true}).then(logged('keep',{...b,title:b.pt,amt:b.pa}))}
 /* opens the phone's own Messages app with the bet written out; on a computer it copies the message */
 function betText(b){const url=roomURL()+'&b='+b.id;
-  const m=b.cnt?'My counter: '+b.amt+' on “'+b.title+'”. Deal? '+url:b.c?'I challenge you: '+b.title+'\nWe’re playing for '+b.amt+'. Accept my challenge? '+url:(b.on?'Side bet. ':'')+'I’ve got '+b.amt+' on this: '+b.title+'\nTake my bet? '+url;
+  const m=b.re&&!b.cnt?(b.say?b.say+'\n':'')+'Rematch: '+b.amt+' on “'+b.title+'”. You in? '+url:b.cnt?'My counter: '+b.amt+' on “'+b.title+'”. Deal? '+url:b.c?'I challenge you: '+b.title+'\nWe’re playing for '+b.amt+'. Accept my challenge? '+url:(b.on?'Side bet. ':'')+'I’ve got '+b.amt+' on this: '+b.title+'\nTake my bet? '+url;
   return m}
-function textBet(b){const m=betText(b);
+function textBet(b){sms(betText(b),'Invite copied. Paste it into a text to your friend.')}
+function sms(m,done){
   if(isPhone)location.href='sms:'+(/Android/.test(navigator.userAgent)?'?':'?&')+'body='+encodeURIComponent(m);
-  else copy(m,()=>toast('Invite copied. Paste it into a text to your friend.'))}
+  else copy(m,()=>toast(done),()=>toast('That didn’t copy. Try again.'))}
+
+/* ---------- rub it in ---------- */
+const GLOATS=[
+  'Ding ding ding. That’s the sound of me being right again.',
+  'I’d say good game, but only one of us had one.',
+  'I’m framing this one. {t}. Won by me. Lost by you.',
+  'Checking on you. Losing {a} to me can’t be easy.',
+  'You had one job, and it was not betting against me.',
+  'Is it hot in here, or is it just my winning streak?',
+  'Thanks for playing. Your participation trophy is in the mail.',
+  'I’d explain how I knew, but you’d still take the other side.',
+  'Breaking news: {l} was wrong again. More at 11.',
+  'Somebody call the fire department, {l} just got cooked.',
+  'I tried to feel bad about it. Didn’t take.',
+  'You bring the {a}, I’ll bring the attitude.',
+  'Next time just hand me the {a} and save us both the time.',
+  'Take a lap, {l}. Think about what you’ve done.',
+  'Put some ice on that one, {l}.',
+  'My crystal ball says hi. It also says you owe me {a}.',
+  'That wasn’t a bet, that was a donation.',
+  'Go ahead and screenshot this for your therapist.',
+  'I’m not saying I’m a genius. I’m saying you owe me {a}.',
+  'Winner winner. You’re buying dinner.'];
+let bag=[];
+function gloat(b){if(!bag.length)bag=GLOATS.map((g,i)=>i).sort(()=>Math.random()-.5);return GLOATS[bag.pop()].replace('{t}',b.title.replace(/[.!?]+$/,'')).replace('the {a}','the '+b.amt.replace(/^(an?|the|my|your) /i,'')).replace('{a}',b.amt).replace(/\{l\}/g,P(other(b)))}
+function rubIn(b){rubB=b;$('rWho').textContent='You beat '+P(other(b))+' for '+b.amt+' on “'+b.title+'”.';$('rTxt').value=gloat(b);$('rText').textContent=isPhone?'Text it':'Copy it';open('rubM','rText')}
+function postRub(b,t){return move(b.id,x=>x.st==='done'&&x.win===me,{rub:t}).then(ok=>{if(ok)log('rub',b,other(b),t);return ok})}
+const rubLine=()=>$('rTxt').value.trim();
+$('rNext').onclick=()=>{$('rTxt').value=gloat(rubB)};$('rNo').onclick=()=>shut('rubM');
+$('rText').onclick=()=>{const t=rubLine();if(!t)return $('rTxt').focus();shut('rubM');postRub(rubB,t);sms(t,'Copied. Paste it into a text to '+P(other(rubB))+'.')};
+$('rApp').onclick=()=>{const t=rubLine();if(!t)return $('rTxt').focus();shut('rubM');postRub(rubB,t).then(ok=>ok&&toast('Delivered. '+P(other(rubB))+' can’t unsee it.'))};
+$('rRe').onclick=()=>{boast=rubLine();shut('rubM');betForm('re',rubB)};
 
 /* make / change a bet */
 function drawTo(){
@@ -438,15 +487,16 @@ function drawTo(){
   $('bHint').textContent=toWho==='any'?(isPhone?'Your Messages app opens with the bet and link. Send it to your friend. ':'Paste the invite into a text to your friend. ')+'The first one to take it gets it.':'';
 }
 function betForm(k,b,ch){
+  rem=k==='re'?b:null;if(k!=='re')boast='';
   chal=k==='new'?!!ch:k==='side'?false:!!b.c;
-  kind=k;editing=k==='new'||k==='side'?null:b;parent=k==='side'?b:null;$('bErr').hidden=true;
-  const T={new:chal?'Accept my challenge':'Take my bet',side:'Make a side bet',counter:'Counter '+(b?P(b.from):''),change:'Change this '+noun(b),edit:'Change your offer'};
-  $('bT').textContent=T[k];$('bTL').textContent=chal?'What’s the challenge?':'What’s the bet?';$('bTitle').placeholder=chal?'Beat me at darts tonight':'Chargers win by 7';$('bAmt').placeholder='$5, or a cold beer';$('bTitle').value=editing?b.title:'';$('bAmt').value=editing?b.amt:'';
+  kind=k;editing=k==='new'||k==='side'||k==='re'?null:b;parent=k==='side'?b:null;$('bErr').hidden=true;
+  const T={re:'Rematch',new:chal?'Accept my challenge':'Take my bet',side:'Make a side bet',counter:'Counter '+(b?P(b.from):''),change:'Change this '+noun(b),edit:'Change your offer'};
+  $('bT').textContent=T[k];$('bTL').textContent=chal?'What’s the challenge?':'What’s the bet?';$('bTitle').placeholder=chal?'Beat me at darts tonight':'Chargers win by 7';$('bAmt').placeholder='$5, or a cold beer';$('bTitle').value=editing||rem?b.title:'';$('bAmt').value=editing||rem?b.amt:'';
   const own1=b&&(own(b)===me?'your':P(own(b))+'’s');
-  $('bSub').textContent=k==='side'?'On top of “'+b.title+'”':k==='counter'?chal?'Change the challenge, the wager or both.':'Change the bet, the wager or both. It’s still '+own1+' call, so word it from '+own1+' side.':k==='change'?P(other(b))+' has to agree. Until then it waits, and if they say no it stays as it was.':'';
+  $('bSub').textContent=rem?'Same sides against '+P(other(b))+'. Raise the wager if you’re feeling it.'+(boast?' Your line goes with it.':''):k==='side'?'On top of “'+b.title+'”':k==='counter'?chal?'Change the challenge, the wager or both.':'Change the bet, the wager or both. It’s still '+own1+' call, so word it from '+own1+' side.':k==='change'?P(other(b))+' has to agree. Until then it waits, and if they say no it stays as it was.':'';
   $('bSub').hidden=!$('bSub').textContent;
-  $('bToW').hidden=!!editing;if(!editing){toWho='';drawTo()}
-  const text=k!=='edit';$('bGo').textContent=k==='edit'?'Save changes':isPhone?(k==='counter'?'Text the counter':k==='change'?'Text the change':'Text this '+(chal?'challenge':'bet')):!editing&&toWho==='any'?'Copy invite and place it':'Send and copy text';
+  $('bToW').hidden=!!editing||!!rem;if(rem)toWho=other(b);else if(!editing){toWho='';drawTo()}
+  const text=k!=='edit';$('bGo').textContent=k==='edit'?'Save changes':isPhone?(rem?'Text the rematch':k==='counter'?'Text the counter':k==='change'?'Text the change':'Text this '+(chal?'challenge':'bet')):!editing&&toWho==='any'?'Copy invite and place it':'Send and copy text';
   $('bApp').hidden=!text||(!editing&&toWho==='any');
   open('betM','bTitle');
 }
@@ -464,9 +514,10 @@ function sendBet(text){
   if(!editing){
     if(!toWho)return bad('Pick who it’s for, or invite somebody by text.');
     if(toWho==='any')text=true;
-    const k=ref.child('items').push().key,to=toWho,b={title,amt,c:chal||null,from:me,own:me,to,st:'sent',by:me,at:now()};
+    const k=ref.child('items').push().key,to=toWho,b={title,amt,c:chal||null,from:me,own:rem?own(rem):me,to,st:'sent',by:me,at:now()};
+    if(rem){b.re=true;if(boast){b.say=boast;postRub(rem,boast)}}
     if(parent){b.on=parent.id;b.onT=parent.title}
-    const place=()=>ref.update({['items/'+k]:b,['log/'+ref.child('log').push().key]:ent('bet',b,to)}).then(()=>{say(to==='any'?'It’s up':(b.c?'Challenge':'Bet')+' sent to '+P(to));jump(k)}).catch(fail);
+    const place=()=>ref.update({['items/'+k]:b,['log/'+ref.child('log').push().key]:ent('bet',b,to)}).then(()=>{say(to==='any'?'It’s up':(b.re?'Rematch':b.c?'Challenge':'Bet')+' sent to '+P(to));jump(k)}).catch(fail);
     if(to==='any'&&!isPhone){copy(betText({...b,id:k}),()=>{shut('betM');place();toast((chal?'Challenge':'Bet')+' is up and the invite is copied. Paste it into a text to your friend.')},()=>bad('The invite didn’t copy, so nothing was placed. Try again.'));return}
     place();shut('betM');if(text)textBet({...b,id:k});return;
   }
