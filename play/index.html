@@ -289,7 +289,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
 <div class="modal" id="setup" role="dialog" aria-modal="true" aria-labelledby="setupT">
   <div class="dlg">
     <h2 id="setupT">Players &amp; setup</h2>
-    <label class="f">Game name<input id="sName" maxlength="60" placeholder="e.g. Game Night ZONK"></label>
+    <label class="f">Group name<input id="sName" maxlength="60" placeholder="e.g. Game Night ZONK"></label>
     <label class="f">Date<input id="sDate" maxlength="30"></label>
     <label class="f" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="sDice" style="width:22px;height:22px"> Show the online dice table</label>
     <label class="f" style="flex-direction:row;align-items:center;gap:10px"><input type="checkbox" id="sKeep" style="width:22px;height:22px"> Anyone in this room can keep score</label>
@@ -337,6 +337,12 @@ body.lobby .wrap,body.lobby .top>*:not(.brand),body.lobby .foot{display:none!imp
 .lbroom b{font-family:Bungee,sans-serif;font-weight:400;letter-spacing:.06em;color:var(--red)}
 .lbroom span{color:var(--soft);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #lbRecent h3{margin:0 0 4px;font-size:15px}
+.lbname{display:block;font-weight:800;margin:0 0 6px}
+#lbName{width:100%;min-height:52px;padding:0 14px;margin:0 0 12px;font:inherit;font-size:18px;font-weight:700;border:3px solid var(--ink);border-radius:12px;background:var(--bg);color:var(--ink)}
+.lbroom{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center}
+.lbroom strong{font-size:18px;overflow-wrap:anywhere;}
+.lbroom span{grid-column:1}
+.lbroom b{grid-column:2;grid-row:1/span 2;font-size:14px;}
 .lbnote{font-size:14px;color:var(--soft);margin:0}
 #ivCode{font:400 44px/1 Bungee,sans-serif;letter-spacing:.14em;color:var(--red);text-align:center;margin:6px 0 10px}
 #ivQR{width:220px;max-width:70%;margin:0 auto 12px;background:#fff;padding:6px;border-radius:10px}
@@ -348,6 +354,7 @@ body.lobby .wrap,body.lobby .top>*:not(.brand),body.lobby .foot{display:none!imp
     <div class="card">
       <h2>Play Bungle Dice</h2>
       <p class="lbnote" style="margin-bottom:14px">Start a room, then send friends the code or link. Everyone rolls their own dice from their own phone or computer.</p>
+      <label class="lbname" for="lbName">Name your group</label><input id="lbName" maxlength="40" placeholder="Thursday crew" autocomplete="off">
       <button class="lbbig" type="button" id="lbNew">Start a new game</button>
     </div>
     <div class="card">
@@ -766,7 +773,7 @@ $('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(
 $('diceBtn').onclick=()=>commit(s=>{s.noDice=!s.noDice});
 $('newBtn').onclick=()=>$('confirm').classList.add('open');
 $('cNo').onclick=()=>$('confirm').classList.remove('open');
-$('cYes').onclick=()=>{for(const k in ruleLater)delete ruleLater[k];commit(s=>{const b=blank();if(s.host)b.host=s.host;if(s.openKeep)b.openKeep=true;if(s.noDice)b.noDice=true;for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open');$('setupBtn').click()};
+$('cYes').onclick=()=>{for(const k in ruleLater)delete ruleLater[k];commit(s=>{const b=blank();b.name=s.name||'';if(s.host)b.host=s.host;if(s.openKeep)b.openKeep=true;if(s.noDice)b.noDice=true;for(const k of Object.keys(s))delete s[k];Object.assign(s,b)});$('confirm').classList.remove('open');$('setupBtn').click()};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){for(const m of document.querySelectorAll('.modal.open'))m.classList.remove('open');ruleQ.length=0}});
 
 /*ENGINE*/
@@ -1170,7 +1177,7 @@ $('accClose').onclick=()=>$('access').classList.remove('open');
 const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newCode(){const a=new Uint32Array(5);crypto.getRandomValues(a);return [...a].map(x=>CODECH[x%CODECH.length]).join('')}
 function roomsList(){try{return JSON.parse(localStorage.getItem('bungle-rooms')||'[]')}catch(e){return []}}
-function remember(){if(!ROOM||!state)return;const l=roomsList().filter(r=>r.code!==ROOM);const g=calc(state);l.unshift({code:ROOM,name:state.name||'Game night',who:g.P.map(p=>p.nick||p.name).join(', '),at:Date.now()});try{localStorage.setItem('bungle-rooms',JSON.stringify(l.slice(0,8)))}catch(e){}}
+function remember(){if(!ROOM||!state)return;const l=roomsList().filter(r=>r.code!==ROOM);const g=calc(state);l.unshift({code:ROOM,name:state.name||'Game night',who:g.P.map(p=>p.nick||p.name).join(', '),at:Date.now()});try{localStorage.setItem('bungle-rooms',JSON.stringify(l.slice(0,20)))}catch(e){}}
 function roomURL(c){return location.origin+location.pathname+'?r='+(c||ROOM)}
 function goRoom(c,isNew){if(isNew){try{sessionStorage.setItem('bungle-new',c)}catch(e){}}location.href='./?r='+c}
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1178,7 +1185,7 @@ const standalone=matchMedia('(display-mode: standalone)').matches||navigator.sta
 function showLobby(){
   document.body.classList.add('lobby');
   const l=roomsList();
-  $('lbRecent').innerHTML=l.length?`<h3>Your games</h3>`+l.map(r=>`<a class="lbroom" href="./?r=${esc(r.code)}"><b>${esc(r.code)}</b><span>${esc(r.name)}${r.who?' · '+esc(r.who):''}</span></a>`).join(''):'';
+  $('lbRecent').innerHTML=l.length?`<h3>Your groups</h3>`+l.map(r=>`<a class="lbroom" href="./?r=${esc(r.code)}"><strong>${esc(r.name)}</strong><span>${r.who?esc(r.who):''}</span><b>${esc(r.code)}</b></a>`).join(''):'';
   $('lbRecent').hidden=!l.length;
   $('lbIOS').hidden=!(isIOS&&!standalone);
 }
@@ -1187,7 +1194,8 @@ function showMissing(){
   $('lbMsg').textContent='There’s no game with code '+ROOM+'. Check the code, or start a new game.';$('lbMsg').hidden=false;
   $('lbCode').value=ROOM;
 }
-$('lbNew').onclick=()=>goRoom(newCode(),true);
+$('lbNew').onclick=()=>{try{sessionStorage.setItem('bungle-newname',$('lbName').value.trim())}catch(e){}goRoom(newCode(),true)};
+$('lbName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('lbNew').click()}});
 $('lbJoinF').addEventListener('submit',e=>{e.preventDefault();const c=$('lbCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){$('lbMsg').textContent='Room codes are 5 letters and numbers, like K7QPM.';$('lbMsg').hidden=false;return}goRoom(c,false)});
 $('lbRules').onclick=()=>$('rulesBtn').click();
 $('roomCode').textContent=ROOM;
@@ -1232,7 +1240,7 @@ else{
       if(!v&&!state){
         let mine=false;try{mine=sessionStorage.getItem('bungle-new')===ROOM}catch(e){}
         if(mine){
-          const b=blank();b.host=me.uid;b.created=Date.now();state=b;
+          const b=blank();b.host=me.uid;b.created=Date.now();try{b.name=sessionStorage.getItem('bungle-newname')||'';sessionStorage.removeItem('bungle-newname')}catch(e){}state=b;
           ref.set(b).then(()=>{try{sessionStorage.removeItem('bungle-new')}catch(e){};setTimeout(()=>$('setupBtn').click(),150)}).catch(er=>note('Couldn’t start the room ('+(er.code||er.message)+').'));
           pickMode();return;
         }
