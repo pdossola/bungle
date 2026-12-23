@@ -219,9 +219,9 @@ body.tv .pts span.now{font-size:clamp(40px,5vw,90px)}
   </div>
   <div class="game"><div class="gname" id="gname">Darts night</div><div class="gdate" id="gdate"></div></div>
   <span class="chip" id="sync">Connecting…</span>
+  <a class="tbtn leave" id="homeBtn" href="./" title="Leave this game and go back to the Cricket Ticket home page">✕ Leave game</a>
   <button class="tbtn invite" id="inviteBtn" type="button">Invite · <b id="roomCode"></b></button>
   <button class="tbtn" id="installBtn" type="button" hidden>⬇ Install app</button>
-  <a class="tbtn" id="homeBtn" href="./">⌂ Home</a>
   <button class="tbtn" id="tvBtn" type="button" aria-pressed="false">TV view</button>
   <button class="tbtn" id="setupBtn" type="button">Players &amp; setup</button>
   <button class="tbtn" id="newBtn" type="button">Restart</button>
@@ -754,5 +754,7 @@ window.ALERT_ADAPTER={hook:fn=>{const r0=render;render=function(){const out=r0.a
 }
 </script>
 <style>@media (max-width:700px) and (orientation:portrait){.top{padding-top:calc(env(safe-area-inset-top,0px) + 32px)}}</style>
+<style>.tbtn.leave{background:#b3261e;color:#fff;border-color:#000}.tbtn.leave:hover{filter:brightness(1.1)}body:not(.lobby) .top .brand{cursor:pointer}</style>
+<script>(()=>{const b=document.querySelector('.top .brand');if(!b)return;b.setAttribute('title','Back to the Cricket Ticket home page');b.addEventListener('click',()=>{if(/[?&]r=/.test(location.search))location.href='./'})})();</script>
 </body>
 </html>
