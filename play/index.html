@@ -395,7 +395,7 @@ const XS=[
   {k:'ale',l:'All Even',c:'AE',s:1},{k:'alo',l:'All Odd',c:'AO',s:1},
   {k:'t246',l:'2·4·6 + 2 scoring',c:'2-4-6',s:1},
   {k:'save',l:'246 Save',c:'246S',s:1,r:'246 Save'},{k:'doom',l:'Evil Doom',c:'DOOM',s:6,r:'Evil Doom',n:'6 X’s each'},
-  {k:'yat',l:'Yahtzee',c:'YAT',s:1},
+  {k:'yat',l:'Yahtzee',c:'YAT',s:1},{k:'yat2',l:'Secondary Yahtzee',c:'2YAT',s:1},
   {k:'ent',l:'Entered the game',c:'IN',s:1,hide:1},{k:'k1',l:'Crossed 1,000',c:'1K',s:1,hide:1},{k:'dl',l:'Dreamland turn',c:'DL',s:1,hide:1},{k:'soc',l:'Social',c:'SOC',s:1,hide:1},{k:'sym',l:'Sympathy',c:'SYM',s:1,hide:1}];
 const BON={soc:'SOC',sym:'SYM'};
 const ACTS=[['zonk','ZONK'],['bloadz','BLOADZ'],['sav','SAVANNAH'],['spaz','SPAZ'],['name','NAME SPAZ'],['spaced','SPACE’D']];
@@ -730,7 +730,7 @@ async function buildPDF(){
     if(g.halfDone&&r===g.half)band('HALF',g.P.map(p=>{const e=p.log[g.half];return e?fmt(e.total)+' ('+e.x+')':''}),GOLD,INK);
   }
   band('FINAL',g.P.map(p=>fmt(p.total)+' ('+p.x+')'),INK,CREAM);
-  if(y+20<H-M){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text("Each star = 1 X, next to what earned it (IN entered the game, 1K every 1,000 crossed, DL Dreamland turn, 2P Two Pair, ZIG Ziggety, ALE/ALO All Even/Odd, 2-4-6, 246S 246 Save, DOOM Evil Doom, YAT Yahtzee, SOC Social, SYM Sympathy). ( ) = total X's.",M,y+14,{maxWidth:W-2*M})}
+  if(y+20<H-M){doc.setFont('helvetica','normal');doc.setFontSize(7.5);doc.setTextColor(...SOFT);doc.text("Each star = 1 X, next to what earned it (IN entered the game, 1K every 1,000 crossed, DL Dreamland turn, 2P Two Pair, ZIG Ziggety, ALE/ALO All Even/Odd, 2-4-6, 246S 246 Save, DOOM Evil Doom, YAT Yahtzee, 2YAT Secondary Yahtzee, SOC Social, SYM Sympathy). ( ) = total X's.",M,y+14,{maxWidth:W-2*M})}
   return doc.output('blob');
 }
 async function downloadPDF(){
@@ -805,7 +805,7 @@ const DiceEngine=(()=>{
   const allOdd=v=>v.length===5&&v.every(x=>x%2===1);
   const yahtzee=v=>v.length===5&&v.every(x=>x===v[0]);
   const has246two=v=>{if(v.length!==5)return false;const r=[...v];for(const n of [2,4,6]){const i=r.indexOf(n);if(i<0)return false;r.splice(i,1)}return r.every(x=>x===1||x===5)};
-  const twoPair=v=>{if(v.length<4)return false;const c=counts(v);if(c.some(n=>n===5))return true;return c.filter(n=>n>=2&&n<4).length>=2};
+  const twoPair=v=>{if(v.length<4)return false;return counts(v).reduce((a,n)=>a+Math.floor(n/2),0)>=2};
   const oneOff=v=>{if(v.length!==5||isStraight(v))return false;const d=new Set(v);return [[1,2,3,4,5],[2,3,4,5,6]].some(s=>s.filter(x=>d.has(x)).length===4)};
   const doom=v=>counts(v)[6]>=3;
 
@@ -843,6 +843,7 @@ const DiceEngine=(()=>{
     if(T.status!=='rolled'&&T.status!=='zonk') return [];
     const v=thrownVals(T), out=[];
     for(const a of ALWAYS) if(a.t(v)&&!T.calls[a.k]) out.push({k:a.k,l:a.l,x:1});
+    {const all=T.dice.map(d=>d.v);if(T.thrown.length<5&&all.every(x=>x&&x===all[0])&&!T.calls.yat2)out.push({k:'yat2',l:'Secondary Yahtzee',x:1})}
     for(const s of SPECIAL){
       if(!rules.includes(s.rule)||T.calls[s.k]||!s.t(v)) continue;
       if(s.once&&T[s.once]) continue;
@@ -888,7 +889,8 @@ const DiceEngine=(()=>{
       return {event:'zonk'};
     }
     if(best(v).pts>0){T.status='rolled';T.log.push('Rolled '+v.join('·'));return {event:'rolled'}}
-    T.status='zonk';T.log.push('Rolled '+v.join('·')+' — ZONK');
+    T.status='zonk';T.zkind=free.length===5?(T.rid===1?'bloadz':'sav'):'zonk';
+    T.log.push('Rolled '+v.join('·')+' — '+({zonk:'ZONK',bloadz:'BLOADZ',sav:'SAVANNAH'}[T.zkind]));
     return {event:'zonk'};
   }
 
@@ -1005,7 +1007,7 @@ function postTurn(kind,pts,T){
   },ok=>{
     diceBusy=false;
     if(!ok){renderDice();return}
-    if(T) saveDice({...T,status:'over',result:kind==='score'?'Stayed with +'+fmt(pts):kind==='zonk'?'ZONK':''});
+    if(T) saveDice({...T,status:'over',result:kind==='score'?'Stayed with +'+fmt(pts):(ACT[kind]||'')});
     checkRules();
   });
 }
@@ -1085,9 +1087,9 @@ function renderDice(){
   else if(c.munson) {big='MUNSON';msg=name+' missed a Parlay last turn and loses this one.'}
   else if(!T){
     msg=c.can?(you?'Your roll! ':name+' is up. ')+'Roll all 5 dice to start.':cur.uid?'Waiting for '+name+' to roll…':name+' hasn’t picked a seat yet — the scorekeeper can roll for them.';
-    if(D&&D.status==='over'&&D.n===state.turns.length-1&&D.result){const pp=c.g.by[D.p],pn=pp?(pp.nick||pp.name):'';msg=(D.result==='ZONK'?pn+' ZONKED. ':pn+' '+D.result.toLowerCase()+'. ')+msg}
+    if(D&&D.status==='over'&&D.n===state.turns.length-1&&D.result){const pp=c.g.by[D.p],pn=pp?(pp.nick||pp.name):'';msg=(D.result==='ZONK'?pn+' ZONKED. ':D.result==='SAVANNAH'||D.result==='BLOADZ'?pn+' — '+D.result+'. ':pn+' '+D.result.toLowerCase()+'. ')+msg}
   }
-  else if(T.status==='zonk'){big=T.munson?'MUNSON!':'ZONK!';msg=T.munson?'Missed the Parlay — turn over, and the next one too.':'No scoring dice. The turn is over and its points are lost.'}
+  else if(T.status==='zonk'){big=T.munson?'MUNSON!':({bloadz:'BLOADZ!',sav:'SAVANNAH!'}[T.zkind]||'ZONK!');msg=T.munson?'Missed the Parlay — turn over, and the next one too.':T.zkind==='sav'?'You rolled all 5 again and nothing scored. The turn is over and its points are lost.':T.zkind==='bloadz'?'Nothing scored on your first roll. The turn is over.':'No scoring dice. The turn is over and its points are lost.'}
   else if(T.status==='ready') msg=T.bank>0?'Pick up all 5 and roll again — '+fmt(T.bank)+' banked so far.':'Roll all 5 dice.';
   else{
     const info=DE.stayInfo(T,c.entered);
@@ -1141,7 +1143,7 @@ $('dPick').onclick=()=>act(T=>DE.selectBest(T));
 $('dRoll').onclick=()=>{
   const c=diceCtx(); if(!c.can) return;
   if(c.munson){postTurn('skip',0,null);return}
-  if(c.T&&c.T.status==='zonk'){postTurn('zonk',0,c.T);return}
+  if(c.T&&c.T.status==='zonk'){postTurn(c.T.munson?'zonk':(c.T.zkind||'zonk'),0,c.T);return}
   act((T,c)=>DE.roll(T,c.rules));
 };
 $('dStay').onclick=()=>{const c=diceCtx();if(!c.can||!c.T)return;const info=DE.stayInfo(c.T,c.entered);if(!info.ok){note(info.why);return}postTurn('score',info.total,c.T)};
@@ -1494,6 +1496,7 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
     <li><b>All Odd</b> — roll all 5 and every one is odd.</li>
     <li><b>2·4·6</b> — roll all 5: a 2, 4 and 6 plus two scoring dice (1s or 5s).</li>
     <li><b>Yahtzee</b> — roll all 5 at once, all the same number.</li>
+    <li><b>Secondary Yahtzee</b> — your kept dice plus your new roll end up all the same number (e.g. keep two 5s, roll three 5s). Scoring or not, call it right then for 1 X.</li>
     <li><b>Social</b> — end of a round, 2+ players with the same total each get an X.</li>
     <li><b>Sympathy</b> — ZONK 4 turns in a row or SPAZ 3 turns in a row.</li>
    </ul>
@@ -1502,7 +1505,7 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
    <h3 id="r-special">Special Rules</h3>
    <p>When a player stays on a milestone they pick one Special Rule to add: <b>1st to 3,000 · 1st to 5,000 (Halftime) · 1st to 8,000 · last to 3,000</b>. Only 3 or 4 ever make it in. Quick Play: all are on from the start.</p>
    <ul>
-    <li><b>2 Pair</b> — roll 4 or 5 dice and get two different pairs. Call it, bank, pick up all dice, roll on. 5 of a kind counts too. 1 X each time, no limit.</li>
+    <li><b>2 Pair</b> — roll 4 or 5 dice and get two pairs. 4 of a kind and 5 of a kind count as two pairs. Call it: any scoring dice in that roll are banked (four 2s = 200, four 6s = 600, four 1s = 1,100), then pick up all 5 and roll on. No scoring dice in it? It’s still a 2 Pair — keep your points and roll all 5. 1 X each time, no limit.</li>
     <li><b>Ziggety</b> — roll 5 dice and land one off a straight. Call it, pick up all dice and roll again — no points for that roll. 1 X, once per turn.</li>
     <li><b>Parlay</b> — with 4 scoring dice down, roll the last die. Hit a 1 or 5 and double the other four; bank, pick up all, roll on.
      <br><b>+ Same Die:</b> lands on the number it showed before? Safe — pick up all and roll on, no doubling.
