@@ -43,9 +43,12 @@ h1,h2,h3{font-weight:900;line-height:1}
 .brand{display:block;line-height:0}
 .mk1{height:30px;width:auto;display:block}
 .top .who{flex:1;min-width:120px;display:flex;gap:4px 14px;flex-wrap:wrap;align-items:baseline}
+.top button.who{border:0;padding:0;text-align:left;text-transform:none;letter-spacing:0;font-size:16px;font-weight:500;min-height:32px}
+.top .who u{color:var(--yel);font-size:14px;text-underline-offset:3px}
 .top .who b{font-weight:700}
 .top .who span{color:var(--dim);font-size:14px}
 .tools{display:flex;gap:8px}
+.tb.hm{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border:1px solid var(--ink);background:var(--ink);color:var(--blk);font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;text-decoration:none}
 .tb.inv{border-color:var(--yel);color:var(--yel)}
 main{max-width:1120px;margin:0 auto;padding:34px max(24px,env(safe-area-inset-right)) calc(130px + env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left))}
 .cols{display:grid;gap:44px}
@@ -157,7 +160,12 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
 #lbJoinF{display:flex;gap:10px}
 #lbLink{min-width:0;font-size:16px}
 #lbJoinF button{border-color:var(--yel);color:var(--yel);min-width:88px}
-.lbroom{display:block;font-size:18px;padding:13px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
+#lbRecent{margin:0 0 26px}
+.lbroom{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;min-height:64px;padding:12px 18px;border:1px solid var(--yel);background:rgba(32,31,28,.85);color:var(--ink);text-decoration:none;font-size:19px;font-weight:700;line-height:1.25}
+.lbroom+.lbroom{margin-top:8px}
+.lbroom small{grid-column:1;font-size:15px;font-weight:500;color:var(--dim)}
+.lbroom small.hot{color:var(--yel);font-weight:700}
+.lbroom::after{content:"";grid-column:2;grid-row:1/span 2;width:12px;height:12px;border-top:3px solid var(--yel);border-right:3px solid var(--yel);transform:rotate(45deg);margin-right:4px}
 .lb .fine{margin:0}
 .lb .fine+.fine{margin-top:10px}
 @media(min-width:900px){.in{grid-template-columns:1.25fr 1fr;gap:64px}}
@@ -166,7 +174,7 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
 .toast.hot{background:var(--yel)}
 .toast button{background:var(--blk);color:var(--ink);min-height:38px}
 .off{background:var(--yel);color:var(--blk);font-weight:700;padding:8px 16px;text-align:center}
-@media(max-width:700px) and (orientation:portrait){.top{position:static;column-gap:10px;padding-left:18px;padding-right:18px;padding-top:calc(env(safe-area-inset-top,0px) + 32px)}.top .who{order:3;flex-basis:100%;justify-content:space-between}.mk1{height:22px}.tools{margin-left:auto;gap:6px}.tools button{padding:0 9px;font-size:12px;letter-spacing:.03em}main{padding-left:18px;padding-right:18px;padding-top:28px}.card{padding-left:16px;padding-right:16px}.done{padding-right:0}.acts{gap:6px}.acts button{padding:0 10px;font-size:12px;letter-spacing:.03em}.acts .b3{padding:0 5px}.side{margin-left:18px}.four{display:grid;grid-template-columns:1fr 1fr}.four .sp{margin-left:0}}
+@media(max-width:700px) and (orientation:portrait){.top{position:static;column-gap:10px;padding-left:18px;padding-right:18px;padding-top:calc(env(safe-area-inset-top,0px) + 32px)}.top .who{order:3;flex-basis:100%;justify-content:space-between}.mk1{height:20px}.tools{margin-left:auto;gap:6px}.tools button,.tools .hm{padding:0 9px;font-size:12px;letter-spacing:.02em}.tools{gap:5px}main{padding-left:18px;padding-right:18px;padding-top:28px}.card{padding-left:16px;padding-right:16px}.done{padding-right:0}.acts{gap:6px}.acts button{padding:0 10px;font-size:12px;letter-spacing:.03em}.acts .b3{padding:0 5px}.side{margin-left:18px}.four{display:grid;grid-template-columns:1fr 1fr}.four .sp{margin-left:0}}
 @media(max-width:700px){.row button{padding:0 8px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -175,8 +183,8 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
 <svg class="grain" aria-hidden="true" width="100%" height="100%"><filter id="gr"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gr)"/></svg>
 <header class="top">
   <a class="brand" href="./?home" aria-label="Take My Bet, all groups"><svg class="mk1" viewBox="0 0 587 100" role="img" aria-label="Take My Bet"><path fill="#f1d21b" d="M0.8 16.5V0.0H51.6V16.5ZM16.9 100.0V22.8H35.6V100.0ZM53.6 100.0 67.5 0.0H98.5L100.6 16.5H81.4L80.0 43.0L77.4 62.6H85.0L80.6 79.1H76.2L72.9 100.0ZM92.9 100.0 86.1 42.9 85.5 22.8H101.0L112.1 100.0ZM118.4 100.0V46.6H138.1L144.1 24.2L153.1 0.0H173.6L137.5 85.0V100.0ZM118.4 40.9V0.0H138.4L138.1 24.2L134.5 40.9ZM155.4 100.0 148.2 74.8 159.2 48.4 174.4 100.0ZM180.4 100.0V0.0H199.2V100.0ZM205.3 16.5V0.0H223.7V16.5ZM205.3 57.4V40.9H222.4V57.4ZM205.3 100.0V83.5H223.7V100.0ZM284.9 100.0 277.3 70.5 271.9 16.5H253.4V0.0H283.6L291.8 37.9L293.4 83.5H296.7L298.2 37.9L306.6 0.0H336.6V16.5H318.1L312.8 70.5L305.1 100.0ZM253.4 100.0V22.8H266.9L272.2 72.5V100.0ZM317.8 100.0V72.5L323.2 22.8H336.6V100.0ZM361.2 100.0V76.0L342.5 0.0H361.6L367.0 24.2L368.9 53.6H385.5L380.0 76.0V100.0ZM372.8 49.2 375.0 24.2 380.4 0.0H399.5L387.0 49.2ZM427.4 100.0V0.0H446.2V100.0ZM452.4 100.0V83.5H453.1Q461.2 83.5 461.2 75.4V68.8Q461.2 62.6 459.3 60.0Q457.4 57.4 453.1 57.4H452.4V40.9H453.1Q457.0 40.9 459.1 38.2Q461.2 35.4 461.2 30.5V23.4Q461.2 16.5 453.1 16.5H452.4V0.0H453.1Q467.1 0.0 473.5 5.7Q479.9 11.3 479.9 24.4Q479.9 26.1 479.9 27.8Q479.9 29.4 479.8 31.0Q479.4 37.8 476.8 41.8Q474.1 45.9 468.6 47.8V50.8Q474.3 52.6 477.0 56.7Q479.7 60.8 479.9 67.9Q480.1 71.7 479.9 75.6Q479.4 88.6 473.2 94.3Q467.1 100.0 453.1 100.0ZM489.0 100.0V0.0H507.8V100.0ZM513.9 16.5V0.0H532.2V16.5ZM513.9 57.4V40.9H531.0V57.4ZM513.9 100.0V83.5H532.2V100.0ZM535.8 16.5V0.0H586.6V16.5ZM551.9 100.0V22.8H570.6V100.0Z"/></svg></a>
-  <div class="who"><b id="gName"></b><span id="gMe"></span></div>
-  <div class="tools"><button class="tb inv" type="button" id="inviteBtn">Invite</button><button class="tb" type="button" id="bell"></button></div>
+  <button class="who" type="button" id="whoBtn" aria-label="Change group name or your name"><b id="gName"></b><span id="gMe"></span><u>Edit</u></button>
+  <div class="tools"><a class="tb hm" href="./?home">Home</a><button class="tb inv" type="button" id="inviteBtn">Invite</button><button class="tb" type="button" id="bell"></button></div>
 </header>
 <div class="off" id="off" role="status" hidden>Reconnecting. Changes will send when you’re back online.</div>
 <main>
@@ -201,6 +209,7 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
     <div class="pick">
       <div class="brand"><svg class="mk1" viewBox="0 0 587 100" role="img" aria-label="Take My Bet"><path fill="#f1d21b" d="M0.8 16.5V0.0H51.6V16.5ZM16.9 100.0V22.8H35.6V100.0ZM53.6 100.0 67.5 0.0H98.5L100.6 16.5H81.4L80.0 43.0L77.4 62.6H85.0L80.6 79.1H76.2L72.9 100.0ZM92.9 100.0 86.1 42.9 85.5 22.8H101.0L112.1 100.0ZM118.4 100.0V46.6H138.1L144.1 24.2L153.1 0.0H173.6L137.5 85.0V100.0ZM118.4 40.9V0.0H138.4L138.1 24.2L134.5 40.9ZM155.4 100.0 148.2 74.8 159.2 48.4 174.4 100.0ZM180.4 100.0V0.0H199.2V100.0ZM205.3 16.5V0.0H223.7V16.5ZM205.3 57.4V40.9H222.4V57.4ZM205.3 100.0V83.5H223.7V100.0ZM284.9 100.0 277.3 70.5 271.9 16.5H253.4V0.0H283.6L291.8 37.9L293.4 83.5H296.7L298.2 37.9L306.6 0.0H336.6V16.5H318.1L312.8 70.5L305.1 100.0ZM253.4 100.0V22.8H266.9L272.2 72.5V100.0ZM317.8 100.0V72.5L323.2 22.8H336.6V100.0ZM361.2 100.0V76.0L342.5 0.0H361.6L367.0 24.2L368.9 53.6H385.5L380.0 76.0V100.0ZM372.8 49.2 375.0 24.2 380.4 0.0H399.5L387.0 49.2ZM427.4 100.0V0.0H446.2V100.0ZM452.4 100.0V83.5H453.1Q461.2 83.5 461.2 75.4V68.8Q461.2 62.6 459.3 60.0Q457.4 57.4 453.1 57.4H452.4V40.9H453.1Q457.0 40.9 459.1 38.2Q461.2 35.4 461.2 30.5V23.4Q461.2 16.5 453.1 16.5H452.4V0.0H453.1Q467.1 0.0 473.5 5.7Q479.9 11.3 479.9 24.4Q479.9 26.1 479.9 27.8Q479.9 29.4 479.8 31.0Q479.4 37.8 476.8 41.8Q474.1 45.9 468.6 47.8V50.8Q474.3 52.6 477.0 56.7Q479.7 60.8 479.9 67.9Q480.1 71.7 479.9 75.6Q479.4 88.6 473.2 94.3Q467.1 100.0 453.1 100.0ZM489.0 100.0V0.0H507.8V100.0ZM513.9 16.5V0.0H532.2V16.5ZM513.9 57.4V40.9H531.0V57.4ZM513.9 100.0V83.5H532.2V100.0ZM535.8 16.5V0.0H586.6V16.5ZM551.9 100.0V22.8H570.6V100.0Z"/></svg></div>
       <h1>You in?</h1>
+      <div id="lbRecent" hidden></div>
       <button class="slab" type="button" data-new="bet"><b>Take my bet</b><span>Call what happens and put something on it.</span></button>
       <button class="slab" type="button" data-new="ch"><b>Accept my challenge</b><span>Dare a friend to beat you.</span></button>
       <p class="say">Set the wager and invite a friend by text. It stays open until somebody wins or you both cancel.</p>
@@ -209,9 +218,8 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
       <p class="err" id="lbMsg" role="alert" style="margin:0" hidden></p>
       <form id="lbPaste" hidden><h2>Bring your bets here</h2><p class="hint" style="margin:0 0 12px">Copy the invite link from your text, or from Invite inside your group, and paste it once.</p>
         <div id="lbJoinF"><input id="lbLink" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste invite link" aria-label="Invite link"><button type="submit">Open</button></div></form>
-      <div id="lbRecent" hidden></div>
       <button class="tb" type="button" id="lbInstall" style="width:100%" hidden>Install on this device</button>
-      <div><p class="fine" id="lbIOS" hidden>To keep it on your iPhone like an app, tap Share in Safari, then Add to Home Screen. The first time you open it from there, paste your invite link and tap your name.</p>
+      <div><p class="fine" id="lbIOS" hidden>To keep it on your iPhone like an app, open your group in Safari first, then tap Share and Add to Home Screen. The first time you open it, tap your name.</p>
       <p class="fine">Just for fun. Take My Bet only keeps track, and no money moves through it.</p>
       <p class="fine">More games: <a href="../../play/">Bungle Dice</a> and <a href="../../darts/play/">Cricket Ticket</a></p></div>
     </div>
@@ -229,9 +237,18 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
   <h2 id="nT">Who are you?</h2>
   <div id="nBack" hidden><div class="lab" style="margin-top:0">Been here before? Tap your name</div><div class="chips" id="nPeople"></div></div>
   <label for="nName" id="nLab">Your name</label><input id="nName" maxlength="20" autocomplete="nickname">
-  <div id="nGroupW" hidden><label for="nGroup">Group name (optional)</label><input id="nGroup" maxlength="30" placeholder="Sunday football" autocomplete="off"></div>
+  <div id="nGroupW" hidden><label for="nGroup">Name this group</label><input id="nGroup" maxlength="30" placeholder="Sunday football" autocomplete="off"></div>
   <p class="err" id="nErr" role="alert" hidden></p>
   <div class="row"><button class="b1" type="submit" id="nGo">Join the group</button></div>
+</form></div>
+
+<div class="modal" id="grpM" role="dialog" aria-modal="true" aria-labelledby="gT"><form class="dlg" id="grpF">
+  <h2 id="gT">This group</h2>
+  <label for="gN" style="margin-top:0">Group name</label><input id="gN" maxlength="30" autocomplete="off">
+  <label for="gY">Your name in this group</label><input id="gY" maxlength="20" autocomplete="off">
+  <p class="hint">Everyone in the group sees both. Your other groups keep their own names.</p>
+  <p class="err" id="gErr" role="alert" hidden></p>
+  <div class="row"><button class="b2" type="button" id="gNo">Cancel</button><button class="b1" type="submit">Save</button></div>
 </form></div>
 
 <div class="modal" id="betM" role="dialog" aria-modal="true" aria-labelledby="bT"><form class="dlg" id="betF">
@@ -275,13 +292,14 @@ const ROOM=(Q.get('r')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,5), J
 const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode=()=>{const a=new Uint32Array(5);crypto.getRandomValues(a);return [...a].map(x=>CODECH[x%CODECH.length]).join('')};
 const roomsList=()=>{try{return JSON.parse(LS.get('tmb-rooms')||'[]')||[]}catch(e){return []}};
+const freeName=b=>{const t=roomsList().map(r=>r.name);let n=b,i=2;while(t.includes(n))n=b+' '+i++;return n};
 const forget=c=>LS.set('tmb-rooms',JSON.stringify(roomsList().filter(r=>r.code!==c)));
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const newKey=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>CODECH[x%CODECH.length]).join('');
 const invited=v=>(v.key&&Q.get('k')===v.key)||!!(JUMP&&v.items&&v.items[JUMP]);
 const isNew=()=>{try{return sessionStorage.getItem('tmb-new')===ROOM}catch(e){return false}};
-let R=null,me=LS.get('tmb-me-'+ROOM)||'',uid='',ref=null,ready=false,fresh=null,picking='',editing=null,kind='new',parent=null,allHist=false,joining='',chal=false,rem=null,boast='',rubB=null,want=Q.get('new')||'',toWho='',lastFocus=null;
+let R=null,me=LS.get('tmb-me-'+ROOM)||'',uid='',ref=null,ready=false,fresh=null,picking='',editing=null,kind='new',parent=null,allHist=false,joining='',chal=false,rem=null,boast='',rubB=null,iosUrl=false,want=Q.get('new')||'',toWho='',lastFocus=null;
 const people=()=>(R&&R.people)||{}, P=id=>(people()[id]||{}).n||'Someone', nm=id=>id===me?'You':P(id);
 const items=()=>Object.entries((R&&R.items)||{}).filter(([,b])=>b&&b.title&&b.from&&b.st!=='off').map(([id,b])=>({...b,id}));
 const inIt=b=>b.from===me||b.to===me, other=b=>b.from===me?b.to:b.from, own=b=>b.own||b.from, noun=b=>b&&b.c?'challenge':'bet';
@@ -295,7 +313,7 @@ function shut(id){$(id).classList.remove('open');if(lastFocus&&lastFocus.isConne
 document.addEventListener('keydown',e=>{const m=document.querySelector('.modal.open');if(!m)return;
   if(e.key==='Escape'&&m.id!=='nameM')shut(m.id);
   if(e.key==='Tab'){const f=[...m.querySelectorAll('button,input,textarea')].filter(x=>x.offsetParent&&!x.disabled);if(!f.length)return;const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement===a){z.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===z){a.focus();e.preventDefault()}}});
-for(const id of ['betM','invite','whereM','rubM'])$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))shut(id)});
+for(const id of ['betM','invite','whereM','rubM','grpM'])$(id).addEventListener('pointerdown',e=>{if(e.target===$(id))shut(id)});
 let tT=0;
 function toast(msg,hot,undo){const t=$('toast'),b=t.querySelector('button');t.querySelector('span').textContent=msg;b.hidden=!undo;b.onclick=()=>{t.classList.remove('show');undo&&undo()};t.className='toast show'+(hot?' hot':'');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),undo?7000:hot?5500:3500)}
 const fail=e=>toast('That didn’t save ('+((e&&(e.code||e.message))||'no connection')+'). Try again.');
@@ -389,6 +407,8 @@ function line(h){const w=`<b>${esc(nm(h.w))}</b>`,o=h.o==='any'?'anyone':h.o?esc
     case 'reopen':return `${w} reopened ${q}`;
     case 'paid':return `${w} marked ${q} squared up`;
     case 'unpaid':return `${w} marked ${q} not squared up`;
+    case 'group':return `${w} named the group <b>${esc(h.t)}</b>`;
+    case 'name':return `<b>${esc(h.t)}</b> now goes by <b>${esc(h.x)}</b>`;
     case 'cancel':return `${w} cancelled the offer of ${q}`;
     case 'askoff':return `${w} asked ${o} to cancel ${q}`;
     case 'keepon':return `${w} said no to cancelling ${q}`;
@@ -478,6 +498,16 @@ $('rText').onclick=()=>{const t=rubLine();if(!t)return $('rTxt').focus();shut('r
 $('rApp').onclick=()=>{const t=rubLine();if(!t)return $('rTxt').focus();shut('rubM');postRub(rubB,t).then(ok=>ok&&toast('Delivered. '+P(other(rubB))+' can’t unsee it.'))};
 $('rRe').onclick=()=>{boast=rubLine();shut('rubM');betForm('re',rubB)};
 
+/* rename the group, or yourself in it */
+$('whoBtn').onclick=()=>{$('gN').value=R.name||'';$('gY').value=P(me);$('gErr').hidden=true;open('grpM','gN')};
+$('gNo').onclick=()=>shut('grpM');
+$('grpF').onsubmit=e=>{e.preventDefault();const g=$('gN').value.trim(),y=$('gY').value.trim(),bad=m=>{$('gErr').textContent=m;$('gErr').hidden=false};
+  if(!g)return bad('Give the group a name.');if(!y)return bad('Add your name.');
+  if(Object.keys(people()).some(id=>id!==me&&P(id).toLowerCase()===y.toLowerCase()))return bad('There’s already a '+y+' in this group.');
+  const u={};if(g!==R.name){u.name=g;u['log/'+ref.child('log').push().key]={k:'group',w:me,t:g,at:now()}}
+  if(y!==P(me)){u['people/'+me+'/n']=y;u['log/'+ref.child('log').push().key]={k:'name',w:me,t:P(me),x:y,at:now()}}
+  shut('grpM');if(Object.keys(u).length)ref.update(u).then(()=>toast('Saved')).catch(fail)};
+
 /* make / change a bet */
 function drawTo(){
   const ids=Object.keys(people()).filter(id=>id!==me).sort((a,b)=>P(a).localeCompare(P(b)));
@@ -532,10 +562,27 @@ function jump(id){const c=$('c-'+id);if(c){c.scrollIntoView({block:'center',beha
 
 /* ---------- rooms ---------- */
 const roomURL=()=>location.origin+location.pathname+'?r='+ROOM, inviteURL=()=>roomURL()+'&k='+(R&&R.key||'');
+/* live "2 open, 1 waiting on you" next to each group on the home page */
+let counting=false;
+function counts(l){
+  if(counting||!window.firebase||!window.BUNGLE_FIREBASE)return;counting=true;
+  try{if(!(firebase.apps||[]).length)firebase.initializeApp(window.BUNGLE_FIREBASE)}catch(e){return}
+  let go=false;
+  firebase.auth().onAuthStateChanged(u=>{
+    if(!u){firebase.auth().signInAnonymously().catch(()=>{});return}
+    if(go)return;go=true;
+    l.slice(0,8).forEach(g=>{const id=LS.get('tmb-me-'+g.code);
+      firebase.database().ref('rooms/'+g.code+'/takemybet').on('value',s=>{
+        const v=s.val(),e=$('n-'+g.code);if(!v||!e||!id||!(v.people||{})[id])return;
+        const it=Object.values(v.items||{}).filter(b=>b&&b.title),o=it.filter(b=>b.st==='open').length;
+        const w=it.filter(b=>(b.st==='sent'&&b.from!==id&&(b.to===id||(b.to==='any'&&!(b.pass||{})[id])))||((b.st==='open'||b.st==='done')&&b.cx&&b.cx!==id&&(b.from===id||b.to===id))).length;
+        if(v.name&&v.name!==g.name){e.previousSibling.textContent=v.name;LS.set('tmb-rooms',JSON.stringify(roomsList().map(r=>r.code===g.code?{...r,name:v.name}:r)))}
+        e.textContent=(w?w+' waiting on you, ':'')+(o?o+' open':w?'none open':'Nothing open right now');e.className=w?'hot':''},()=>{})})})}
 function lobby(msg){
   document.body.classList.add('lobby');for(const m of document.querySelectorAll('.modal.open'))m.classList.remove('open');
   const l=roomsList();$('lbRecent').hidden=!l.length;
-  $('lbRecent').innerHTML='<h2>Your groups</h2>'+l.map(r=>`<a class="lbroom" href="./?r=${esc(r.code)}">${esc(r.name)}</a>`).join('');
+  $('lbRecent').innerHTML='<h2>Your bets</h2>'+l.map(r=>`<a class="lbroom" href="./?r=${esc(r.code)}">${esc(r.name)}<small id="n-${esc(r.code)}">Open the board</small></a>`).join('');
+  if(l.length)counts(l);
   $('lbIOS').hidden=!(isIOS&&!standalone);
   if(msg){$('lbMsg').textContent=msg;$('lbMsg').hidden=false}
   $('lbPaste').hidden=!(standalone&&!l.length)
@@ -574,7 +621,7 @@ $('nameF').onsubmit=e=>{
   if(!n)return bad('Add your name so friends know who’s betting.');
   if(Object.values(people()).some(p=>p.n.toLowerCase()===n.toLowerCase()))return bad('There’s already a '+n+' here. If that’s you, tap that name above. If not, add a last initial.');
   LS.set('tmb-name',n);const first=!R,id=ref.child('people').push().key,p={n,at:now()},lk='log/'+ref.child('log').push().key,le={k:'join',w:id,at:now()};$('nGo').disabled=true;
-  const w=R?ref.update({['people/'+id]:p,[lk]:le}):ref.update({name:$('nGroup').value.trim()||n+'’s group',host:id,key:newKey(),created:now(),['people/'+id]:p,[lk]:le});
+  const w=R?ref.update({['people/'+id]:p,[lk]:le}):ref.update({name:$('nGroup').value.trim()||freeName(n+'’s group'),host:id,key:newKey(),created:now(),['people/'+id]:p,[lk]:le});
   me=joining=id;
   w.then(()=>{try{sessionStorage.removeItem('tmb-new')}catch(e){}iAm(id)}).catch(er=>{me=joining='';$('nGo').disabled=false;bad('Couldn’t join ('+(er.code||er.message)+'). Try again.')});
 };
@@ -586,8 +633,9 @@ function got(v){
   if(!v||!v.people){R=null;if(isNew()){askName();return}forget(ROOM);lobby('That group isn’t there anymore. Ask your friend for a new invite.');return}
   if(me&&me===joining&&!v.people[me])return;
   if(!me||!v.people[me]){me='';if(!invited(v)){R=null;lobby('That group is invite only. Open the link your friend texted you, or ask them for a new one.');return}askName();return}
+  if(isIOS&&!standalone&&v.key&&!iosUrl){iosUrl=true;const m=document.querySelector('link[rel=manifest]');if(m)m.remove();if(!want)history.replaceState(null,'','./?r='+ROOM+'&k='+v.key)}
   if(!v.key)ref.child('key').transaction(k=>k||newKey());
-  if(ready&&was)diff(was,v);
+  if(ready&&was){diff(was,v);if(was.name!==v.name)LS.set('tmb-rooms',JSON.stringify(roomsList().map(r=>r.code===ROOM?{...r,name:v.name}:r)))}
   draw();
   if(!ready){ready=true;const l=roomsList().filter(r=>r.code!==ROOM);l.unshift({code:ROOM,name:v.name||'Our bets'});LS.set('tmb-rooms',JSON.stringify(l.slice(0,12)));if(want){const k=want;want='';history.replaceState(null,'','./?r='+ROOM);setTimeout(()=>betForm('new',null,k==='ch'),60)}
     if(JUMP&&fresh===null){fresh=JUMP;setTimeout(()=>jump(JUMP),200)}}
@@ -595,12 +643,15 @@ function got(v){
 
 /* ---------- start ---------- */
 const CFG=window.BUNGLE_FIREBASE;
-if(!ROOM){const l=roomsList();if(standalone&&l.length&&!Q.has('home'))location.replace('./?r='+l[0].code);else lobby()}
+let opened=true;try{opened=!!sessionStorage.getItem('tmb-open');sessionStorage.setItem('tmb-open','1')}catch(e){}
+let hid=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)hid=Date.now();else if(standalone&&ROOM&&hid&&Date.now()-hid>7200000)location.replace('./?home')});
+if(standalone&&ROOM&&!opened&&me&&!JUMP)location.replace('./?home');
+else if(!ROOM)lobby()
 else if(ROOM.length!==5)lobby('That link isn’t complete. Ask your friend to send it again.');
 else if(!CFG||!window.firebase)lobby('Couldn’t load the app. Check your connection and reload.');
 else{
   const slow=setTimeout(()=>{if(!ready&&!R&&!document.querySelector('.modal.open'))$('off').hidden=false},8000);
-  firebase.initializeApp(CFG);ref=firebase.database().ref('rooms/'+ROOM+'/takemybet');
+  if(!(firebase.apps||[]).length)firebase.initializeApp(CFG);ref=firebase.database().ref('rooms/'+ROOM+'/takemybet');
   let went=false,go=false;
   firebase.auth().onAuthStateChanged(u=>{
     if(!u){firebase.auth().signInAnonymously().catch(e=>lobby('Couldn’t sign in as a guest ('+(e.code||e.message)+'). Reload to try again.'));return}
