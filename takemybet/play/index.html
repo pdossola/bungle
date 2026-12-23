@@ -126,7 +126,6 @@ input::placeholder{color:#99958a;font-weight:500}
 .row.sub{margin-top:10px}
 .err{border-left:3px solid var(--red);color:#ffb3a1;padding:6px 12px;font-weight:600;margin-top:14px}
 .hint{font-size:15px;color:var(--dim);margin-top:10px}
-#ivCode{font:900 76px/.9 var(--big);letter-spacing:.1em;color:var(--yel);margin:18px 0 16px}
 #ivQR{width:200px;max-width:65%;margin:0 0 16px;background:#fff;padding:6px}
 #ivQR svg{display:block;width:100%;height:auto}
 #ivLink{font-size:14px}
@@ -150,14 +149,12 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
 .slab::after{transition:transform .2s}
 .where{display:grid;gap:8px}
 .where button{display:flex;gap:14px;align-items:baseline;text-align:left;text-transform:none;letter-spacing:0;font-size:16px;min-height:54px;padding:10px 16px}
-.where button b{font:900 24px/1 var(--big);letter-spacing:.06em;color:var(--yel)}
 .panel{background:rgba(32,31,28,.9);border:1px solid var(--line);padding:22px;max-width:520px;width:100%;align-self:center}
-.panel>*+*{margin-top:22px}
+.panel{display:grid;gap:22px}
 #lbJoinF{display:flex;gap:10px}
-#lbCode{font:900 32px/1 var(--big);letter-spacing:.14em;text-transform:uppercase;min-width:0}
+#lbLink{min-width:0;font-size:16px}
 #lbJoinF button{border-color:var(--yel);color:var(--yel);min-width:88px}
-.lbroom{display:flex;gap:16px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
-.lbroom b{font:900 25px/1 var(--big);letter-spacing:.08em;color:var(--yel)}
+.lbroom{display:block;font-size:18px;padding:13px 0;border-top:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600}
 .lb .fine{margin:0}
 .lb .fine+.fine{margin-top:10px}
 @media(min-width:900px){.in{grid-template-columns:1.25fr 1fr;gap:64px}}
@@ -176,7 +173,7 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
 <header class="top">
   <a class="brand" href="./?home" aria-label="Take My Bet, all groups"><svg class="mk1" viewBox="0 0 587 100" role="img" aria-label="Take My Bet"><path fill="#f1d21b" d="M0.8 16.5V0.0H51.6V16.5ZM16.9 100.0V22.8H35.6V100.0ZM53.6 100.0 67.5 0.0H98.5L100.6 16.5H81.4L80.0 43.0L77.4 62.6H85.0L80.6 79.1H76.2L72.9 100.0ZM92.9 100.0 86.1 42.9 85.5 22.8H101.0L112.1 100.0ZM118.4 100.0V46.6H138.1L144.1 24.2L153.1 0.0H173.6L137.5 85.0V100.0ZM118.4 40.9V0.0H138.4L138.1 24.2L134.5 40.9ZM155.4 100.0 148.2 74.8 159.2 48.4 174.4 100.0ZM180.4 100.0V0.0H199.2V100.0ZM205.3 16.5V0.0H223.7V16.5ZM205.3 57.4V40.9H222.4V57.4ZM205.3 100.0V83.5H223.7V100.0ZM284.9 100.0 277.3 70.5 271.9 16.5H253.4V0.0H283.6L291.8 37.9L293.4 83.5H296.7L298.2 37.9L306.6 0.0H336.6V16.5H318.1L312.8 70.5L305.1 100.0ZM253.4 100.0V22.8H266.9L272.2 72.5V100.0ZM317.8 100.0V72.5L323.2 22.8H336.6V100.0ZM361.2 100.0V76.0L342.5 0.0H361.6L367.0 24.2L368.9 53.6H385.5L380.0 76.0V100.0ZM372.8 49.2 375.0 24.2 380.4 0.0H399.5L387.0 49.2ZM427.4 100.0V0.0H446.2V100.0ZM452.4 100.0V83.5H453.1Q461.2 83.5 461.2 75.4V68.8Q461.2 62.6 459.3 60.0Q457.4 57.4 453.1 57.4H452.4V40.9H453.1Q457.0 40.9 459.1 38.2Q461.2 35.4 461.2 30.5V23.4Q461.2 16.5 453.1 16.5H452.4V0.0H453.1Q467.1 0.0 473.5 5.7Q479.9 11.3 479.9 24.4Q479.9 26.1 479.9 27.8Q479.9 29.4 479.8 31.0Q479.4 37.8 476.8 41.8Q474.1 45.9 468.6 47.8V50.8Q474.3 52.6 477.0 56.7Q479.7 60.8 479.9 67.9Q480.1 71.7 479.9 75.6Q479.4 88.6 473.2 94.3Q467.1 100.0 453.1 100.0ZM489.0 100.0V0.0H507.8V100.0ZM513.9 16.5V0.0H532.2V16.5ZM513.9 57.4V40.9H531.0V57.4ZM513.9 100.0V83.5H532.2V100.0ZM535.8 16.5V0.0H586.6V16.5ZM551.9 100.0V22.8H570.6V100.0Z"/></svg></a>
   <div class="who"><b id="gName"></b><span id="gMe"></span></div>
-  <div class="tools"><button class="tb inv" type="button" id="inviteBtn">Invite <b id="roomCode"></b></button><button class="tb" type="button" id="bell"></button></div>
+  <div class="tools"><button class="tb inv" type="button" id="inviteBtn">Invite</button><button class="tb" type="button" id="bell"></button></div>
 </header>
 <div class="off" id="off" role="status" hidden>Reconnecting. Changes will send when you’re back online.</div>
 <main>
@@ -196,7 +193,7 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
 </main>
 <div class="bar"><button class="mk" type="button" id="mkBtn">Make a bet</button><button class="mk mc" type="button" id="chBtn">Challenge</button></div>
 
-<section id="lobby" class="lb" aria-label="Start or join a group">
+<section id="lobby" class="lb" aria-label="Home">
   <div class="in">
     <div class="pick">
       <div class="brand"><svg class="mk1" viewBox="0 0 587 100" role="img" aria-label="Take My Bet"><path fill="#f1d21b" d="M0.8 16.5V0.0H51.6V16.5ZM16.9 100.0V22.8H35.6V100.0ZM53.6 100.0 67.5 0.0H98.5L100.6 16.5H81.4L80.0 43.0L77.4 62.6H85.0L80.6 79.1H76.2L72.9 100.0ZM92.9 100.0 86.1 42.9 85.5 22.8H101.0L112.1 100.0ZM118.4 100.0V46.6H138.1L144.1 24.2L153.1 0.0H173.6L137.5 85.0V100.0ZM118.4 40.9V0.0H138.4L138.1 24.2L134.5 40.9ZM155.4 100.0 148.2 74.8 159.2 48.4 174.4 100.0ZM180.4 100.0V0.0H199.2V100.0ZM205.3 16.5V0.0H223.7V16.5ZM205.3 57.4V40.9H222.4V57.4ZM205.3 100.0V83.5H223.7V100.0ZM284.9 100.0 277.3 70.5 271.9 16.5H253.4V0.0H283.6L291.8 37.9L293.4 83.5H296.7L298.2 37.9L306.6 0.0H336.6V16.5H318.1L312.8 70.5L305.1 100.0ZM253.4 100.0V22.8H266.9L272.2 72.5V100.0ZM317.8 100.0V72.5L323.2 22.8H336.6V100.0ZM361.2 100.0V76.0L342.5 0.0H361.6L367.0 24.2L368.9 53.6H385.5L380.0 76.0V100.0ZM372.8 49.2 375.0 24.2 380.4 0.0H399.5L387.0 49.2ZM427.4 100.0V0.0H446.2V100.0ZM452.4 100.0V83.5H453.1Q461.2 83.5 461.2 75.4V68.8Q461.2 62.6 459.3 60.0Q457.4 57.4 453.1 57.4H452.4V40.9H453.1Q457.0 40.9 459.1 38.2Q461.2 35.4 461.2 30.5V23.4Q461.2 16.5 453.1 16.5H452.4V0.0H453.1Q467.1 0.0 473.5 5.7Q479.9 11.3 479.9 24.4Q479.9 26.1 479.9 27.8Q479.9 29.4 479.8 31.0Q479.4 37.8 476.8 41.8Q474.1 45.9 468.6 47.8V50.8Q474.3 52.6 477.0 56.7Q479.7 60.8 479.9 67.9Q480.1 71.7 479.9 75.6Q479.4 88.6 473.2 94.3Q467.1 100.0 453.1 100.0ZM489.0 100.0V0.0H507.8V100.0ZM513.9 16.5V0.0H532.2V16.5ZM513.9 57.4V40.9H531.0V57.4ZM513.9 100.0V83.5H532.2V100.0ZM535.8 16.5V0.0H586.6V16.5ZM551.9 100.0V22.8H570.6V100.0Z"/></svg></div>
@@ -206,12 +203,12 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
       <p class="say">Set the wager and invite a friend by text. It stays open until somebody wins or you both cancel.</p>
     </div>
     <div class="panel">
-      <div><h2>Join a group</h2>
-        <form id="lbJoinF"><input id="lbCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CODE" aria-label="Group code"><button type="submit">Join</button></form>
-        <p class="err" id="lbMsg" role="alert" hidden></p></div>
+      <p class="err" id="lbMsg" role="alert" style="margin:0" hidden></p>
+      <form id="lbPaste" hidden><h2>Bring your bets here</h2><p class="hint" style="margin:0 0 12px">Copy the invite link from your text, or from Invite inside your group, and paste it once.</p>
+        <div id="lbJoinF"><input id="lbLink" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Paste invite link" aria-label="Invite link"><button type="submit">Open</button></div></form>
       <div id="lbRecent" hidden></div>
       <button class="tb" type="button" id="lbInstall" style="width:100%" hidden>Install on this device</button>
-      <div><p class="fine" id="lbIOS" hidden>To keep it on your iPhone like an app, tap Share in Safari, then Add to Home Screen. The first time you open it from there, type your group code and tap your name.</p>
+      <div><p class="fine" id="lbIOS" hidden>To keep it on your iPhone like an app, tap Share in Safari, then Add to Home Screen. The first time you open it from there, paste your invite link and tap your name.</p>
       <p class="fine">Just for fun. Take My Bet only keeps track, and no money moves through it.</p>
       <p class="fine">More games: <a href="../../play/">Bungle Dice</a> and <a href="../../darts/play/">Cricket Ticket</a></p></div>
     </div>
@@ -248,9 +245,9 @@ body.lobby .top,body.lobby main,body.lobby .bar{display:none}
 
 <div class="modal" id="invite" role="dialog" aria-modal="true" aria-labelledby="ivT"><div class="dlg">
   <h2 id="ivT">Invite friends</h2>
-  <p>They can scan this, open the link, or type the code in Take My Bet.</p>
-  <div id="ivCode"></div><div id="ivQR" hidden></div>
-  <input id="ivLink" readonly aria-label="Group link">
+  <p>Only people with this link can get in. Send it to friends you want in the group, or let them scan it.</p>
+  <div id="ivQR" style="margin-top:18px" hidden></div>
+  <input id="ivLink" style="margin-top:14px" readonly aria-label="Group link">
   <div class="row"><button class="b2" type="button" id="ivCopy">Copy link</button><button class="b1" type="button" id="ivShare">Share link</button></div>
   <div class="row" style="margin-top:10px"><button class="b2" type="button" id="ivClose">Done</button></div>
 </div></div>
@@ -269,6 +266,8 @@ const roomsList=()=>{try{return JSON.parse(LS.get('tmb-rooms')||'[]')||[]}catch(
 const forget=c=>LS.set('tmb-rooms',JSON.stringify(roomsList().filter(r=>r.code!==c)));
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const newKey=()=>[...crypto.getRandomValues(new Uint8Array(12))].map(x=>CODECH[x%CODECH.length]).join('');
+const invited=v=>(v.key&&Q.get('k')===v.key)||!!(JUMP&&v.items&&v.items[JUMP]);
 const isNew=()=>{try{return sessionStorage.getItem('tmb-new')===ROOM}catch(e){return false}};
 let R=null,me=LS.get('tmb-me-'+ROOM)||'',uid='',ref=null,ready=false,fresh=null,picking='',editing=null,kind='new',parent=null,allHist=false,joining='',chal=false,want=Q.get('new')||'',toWho='',lastFocus=null;
 const people=()=>(R&&R.people)||{}, P=id=>(people()[id]||{}).n||'Someone', nm=id=>id===me?'You':P(id);
@@ -481,28 +480,28 @@ function sendBet(text){
 function jump(id){const c=$('c-'+id);if(c){c.scrollIntoView({block:'center',behavior:'smooth'});c.classList.add('flash');return true}}
 
 /* ---------- rooms ---------- */
-const roomURL=()=>location.origin+location.pathname+'?r='+ROOM;
+const roomURL=()=>location.origin+location.pathname+'?r='+ROOM, inviteURL=()=>roomURL()+'&k='+(R&&R.key||'');
 function lobby(msg){
   document.body.classList.add('lobby');for(const m of document.querySelectorAll('.modal.open'))m.classList.remove('open');
   const l=roomsList();$('lbRecent').hidden=!l.length;
-  $('lbRecent').innerHTML='<h2>Your groups</h2>'+l.map(r=>`<a class="lbroom" href="./?r=${esc(r.code)}"><b>${esc(r.code)}</b><span>${esc(r.name)}</span></a>`).join('');
+  $('lbRecent').innerHTML='<h2>Your groups</h2>'+l.map(r=>`<a class="lbroom" href="./?r=${esc(r.code)}">${esc(r.name)}</a>`).join('');
   $('lbIOS').hidden=!(isIOS&&!standalone);
-  if(msg){$('lbMsg').textContent=msg;$('lbMsg').hidden=false;$('lbCode').value=ROOM}
+  if(msg){$('lbMsg').textContent=msg;$('lbMsg').hidden=false}
+  $('lbPaste').hidden=!(standalone&&!l.length)
 }
 function startNew(k,code){const c=code||newCode();if(!code)try{sessionStorage.setItem('tmb-new',c)}catch(e){}location.href='./?r='+c+'&new='+k}
 $('lobby').addEventListener('click',e=>{const b=e.target.closest('[data-new]');if(!b)return;const k=b.dataset.new,l=roomsList();
   if(!l.length)return startNew(k);
-  $('wList').innerHTML='<button type="button" data-c="">Somebody new</button>'+l.map(x=>`<button type="button" data-c="${esc(x.code)}"><b>${esc(x.code)}</b>${esc(x.name)}</button>`).join('');
+  $('wList').innerHTML='<button type="button" data-c="">Somebody new</button>'+l.map(x=>`<button type="button" data-c="${esc(x.code)}">${esc(x.name)}</button>`).join('');
   $('wList').onclick=v=>{const t=v.target.closest('[data-c]');if(t)startNew(k,t.dataset.c)};open('whereM')});
 $('wNo').onclick=()=>shut('whereM');
-$('lbJoinF').onsubmit=e=>{e.preventDefault();const c=$('lbCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length!==5){$('lbMsg').textContent='Group codes are 5 letters and numbers, like K7QPM.';$('lbMsg').hidden=false;return}location.href='./?r='+c};
-$('roomCode').textContent=ROOM;
+$('lbPaste').onsubmit=e=>{e.preventDefault();const m=$('lbLink').value.match(/[?&]r=([A-Z0-9]{5})(?:&[kb]=[\w-]+)*/i);if(!m){$('lbMsg').textContent='That isn’t an invite link. It should start with '+location.host+'.';$('lbMsg').hidden=false;return}location.href='./?'+m[0].slice(1)};
 let qrLoad=null;const loadQR=()=>qrLoad||(qrLoad=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js';s.onload=()=>window.qrcode?res(window.qrcode):rej();s.onerror=()=>{qrLoad=null;rej()};document.head.appendChild(s)}));
-$('inviteBtn').onclick=()=>{$('ivCode').textContent=ROOM;$('ivLink').value=roomURL();$('ivShare').hidden=!canShare();open('invite','ivCopy');
-  loadQR().then(q=>{const qr=q(0,'M');qr.addData(roomURL());qr.make();$('ivQR').innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true});$('ivQR').hidden=false}).catch(()=>{$('ivQR').hidden=true})};
+$('inviteBtn').onclick=()=>{$('ivLink').value=inviteURL();$('ivShare').hidden=!canShare();open('invite','ivCopy');
+  loadQR().then(q=>{const qr=q(0,'M');qr.addData(inviteURL());qr.make();$('ivQR').innerHTML=qr.createSvgTag({cellSize:6,margin:2,scalable:true});$('ivQR').hidden=false}).catch(()=>{$('ivQR').hidden=true})};
 $('ivClose').onclick=()=>shut('invite');
-$('ivCopy').onclick=()=>copy(roomURL(),()=>{$('ivCopy').textContent='Copied';setTimeout(()=>$('ivCopy').textContent='Copy link',1800)});
-$('ivShare').onclick=()=>navigator.share({title:'Take My Bet',text:'Get in on the bets. Group code '+ROOM,url:roomURL()}).catch(()=>{});
+$('ivCopy').onclick=()=>copy(inviteURL(),()=>{$('ivCopy').textContent='Copied';setTimeout(()=>$('ivCopy').textContent='Copy link',1800)});
+$('ivShare').onclick=()=>navigator.share({title:'Take My Bet',text:'Get in on the bets with me.',url:inviteURL()}).catch(()=>{});
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;$('lbInstall').hidden=false});
 $('lbInstall').onclick=()=>{if(inst){inst.prompt();inst.userChoice.finally(()=>{inst=null;$('lbInstall').hidden=true})}};
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -524,7 +523,7 @@ $('nameF').onsubmit=e=>{
   if(!n)return bad('Add your name so friends know who’s betting.');
   if(Object.values(people()).some(p=>p.n.toLowerCase()===n.toLowerCase()))return bad('There’s already a '+n+' here. If that’s you, tap that name above. If not, add a last initial.');
   LS.set('tmb-name',n);const first=!R,id=ref.child('people').push().key,p={n,at:now()},lk='log/'+ref.child('log').push().key,le={k:'join',w:id,at:now()};$('nGo').disabled=true;
-  const w=R?ref.update({['people/'+id]:p,[lk]:le}):ref.update({name:$('nGroup').value.trim()||n+'’s group',host:id,created:now(),['people/'+id]:p,[lk]:le});
+  const w=R?ref.update({['people/'+id]:p,[lk]:le}):ref.update({name:$('nGroup').value.trim()||n+'’s group',host:id,key:newKey(),created:now(),['people/'+id]:p,[lk]:le});
   me=joining=id;
   w.then(()=>{try{sessionStorage.removeItem('tmb-new')}catch(e){}iAm(id)}).catch(er=>{me=joining='';$('nGo').disabled=false;bad('Couldn’t join ('+(er.code||er.message)+'). Try again.')});
 };
@@ -533,9 +532,10 @@ function here(){if(!uid||!me)return;myOn=ref.child('on/'+uid);myOn.onDisconnect(
 
 function got(v){
   const was=R;R=v;
-  if(!v||!v.people){R=null;if(isNew()){askName();return}forget(ROOM);lobby('There’s no group with code '+ROOM+'. Check the code, or start a new group.');return}
+  if(!v||!v.people){R=null;if(isNew()){askName();return}forget(ROOM);lobby('That group isn’t there anymore. Ask your friend for a new invite.');return}
   if(me&&me===joining&&!v.people[me])return;
-  if(!me||!v.people[me]){me='';askName();return}
+  if(!me||!v.people[me]){me='';if(!invited(v)){R=null;lobby('That group is invite only. Open the link your friend texted you, or ask them for a new one.');return}askName();return}
+  if(!v.key)ref.child('key').transaction(k=>k||newKey());
   if(ready&&was)diff(was,v);
   draw();
   if(!ready){ready=true;const l=roomsList().filter(r=>r.code!==ROOM);l.unshift({code:ROOM,name:v.name||'Our bets'});LS.set('tmb-rooms',JSON.stringify(l.slice(0,12)));if(want){const k=want;want='';history.replaceState(null,'','./?r='+ROOM);setTimeout(()=>betForm('new',null,k==='ch'),60)}
@@ -545,7 +545,7 @@ function got(v){
 /* ---------- start ---------- */
 const CFG=window.BUNGLE_FIREBASE;
 if(!ROOM){const l=roomsList();if(standalone&&l.length&&!Q.has('home'))location.replace('./?r='+l[0].code);else lobby()}
-else if(ROOM.length!==5)lobby('Group codes are 5 letters and numbers, like K7QPM.');
+else if(ROOM.length!==5)lobby('That link isn’t complete. Ask your friend to send it again.');
 else if(!CFG||!window.firebase)lobby('Couldn’t load the app. Check your connection and reload.');
 else{
   const slow=setTimeout(()=>{if(!ready&&!R&&!document.querySelector('.modal.open'))$('off').hidden=false},8000);
