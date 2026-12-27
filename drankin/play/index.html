@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="apple-touch-icon" href="icon-180.png?v=2">
 <link rel="icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,6 +14,10 @@
 <meta name="theme-color" content="#0d3522">
 <title>Drankin’ Games: bar games with friends</title>
 <meta name="description" content="Horseraces, Quarters and Flip Cup with friends, each on your own phone. Name your wager and play.">
+<meta property="og:title" content="Drankin’ Games">
+<meta property="og:description" content="Horseraces, Quarters and Flip Cup. Name your wager and play.">
+<meta property="og:image" content="https://pdossola.github.io/bungle/drankin/play/home-wide.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Shrikhand&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -86,6 +90,17 @@ body[data-ph=bet] #table3{height:clamp(250px,36vh,430px)}body.hot #table3{height
 .tm{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tm button{border:0;border-radius:10px;background:#c8281e;color:#fff;min-height:96px;padding:10px 12px;text-align:left;font-weight:700;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}.tm button.B{background:#1f63c4}.tm b{font-size:24px;font-weight:800}.tm span{font-weight:600;font-size:17px}.tm button[aria-pressed=true]{box-shadow:0 0 0 4px var(--gold),0 0 0 7px var(--ink)}
 .lane{padding:10px 0;border-top:2px dotted #bda97c}.lane:first-of-type{border-top:0}.lane .cups{display:flex;gap:6px 14px;flex-wrap:wrap;margin-top:4px}.cupi{display:flex;flex-direction:column;align-items:center;font-size:16px;font-weight:700;max-width:84px}.cupi i{display:block;width:30px;height:34px;background:var(--cc);clip-path:polygon(0 0,100% 0,82% 100%,18% 100%);opacity:.35}.cupi.dn i{transform:rotate(180deg);opacity:1}.cupi.up i{opacity:1;animation:nudge .7s infinite}.cupi span{overflow:hidden;text-overflow:ellipsis;max-width:100%;white-space:nowrap}
 .res{margin-left:6px;font-weight:800;font-size:15px;border-radius:5px;padding:1px 7px;background:#d9c593;white-space:nowrap}.res.y{background:var(--turf);color:#fff}
+body:not([data-g=horse])[data-g] .r-horse,body:not([data-g=quarters])[data-g] .r-quarters,body:not([data-g=flip])[data-g] .r-flip{display:none}
+body.asking:not(.hot) .trackbox{display:none}
+.pan.one{max-width:640px;margin:0 auto}
+.step{padding:16px 18px 22px}.step h2{font-size:clamp(29px,8vw,38px);margin:4px 0 16px}.step>.sm{font-size:18px}
+.stp{display:flex;justify-content:space-between;align-items:center;min-height:36px}.dots{display:flex;gap:7px}.dots i{width:11px;height:11px;border-radius:50%;background:#dcc995}.dots i.on{background:var(--red)}
+.lnk{border:0;background:none;color:var(--ink);font-weight:700;font-size:18px;text-decoration:underline;text-underline-offset:3px;min-height:44px;padding:0 4px}.lnks{display:flex;justify-content:space-between;margin-top:14px}
+.ch{display:block;width:100%;text-align:left;border:2px solid #cdb67f;border-radius:12px;background:#fffaf0;color:var(--ink);padding:16px 18px;margin-top:10px;min-height:76px}.ch b{display:block;font-size:25px;font-weight:800;line-height:1.1}.ch span{display:block;font-size:18px;font-weight:500;color:var(--ink2);line-height:1.25;margin-top:3px}.ch[aria-pressed=true]{border-color:var(--ink);background:var(--gold)}.ch[aria-pressed=true] span{color:#4a3a12}.ch:active{background:var(--gold)}
+.wg{display:grid;grid-template-columns:1fr 1fr;gap:10px}.wg button{min-height:60px;border-radius:10px;border:2px solid #cdb67f;background:#fffaf0;color:var(--ink);font-weight:700;font-size:20px;padding:4px 8px}.wg button[aria-pressed=true]{background:var(--gold);border-color:var(--ink)}.wg button:active{background:var(--gold)}
+.onh{font-size:20px;margin:-6px 0 14px}.step .tm button{min-height:150px;padding:16px}.step .tm b{font-size:32px}
+.step.in .pl{margin-bottom:16px}.go.gold{background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #a87a14;margin-bottom:16px}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:16px;border-top:2px dotted #bda97c}.acts2 .alt{font-size:17px;padding:4px 8px;line-height:1.15}.acts2 .alt:last-child:nth-child(odd){grid-column:1/-1}
 /* the deal */
 .deal{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:14px;align-items:center}
 .cd{width:92px;height:130px;border-radius:9px;position:relative;flex:none;border:0;padding:0;background:none;perspective:700px}
@@ -135,6 +150,7 @@ body.lobby{background:#120a07;color:#f1e3cb;--gold:#e8a33d}
 #lbRecent h2{font-size:20px;margin:22px 0 4px}.lobby .rm{border-top:1px solid rgba(255,215,160,.16)}.lobby .rm b{color:#ffc873}.lobby .rm span{color:#b39d83}
 .lobby .foot{padding:0;margin-top:14px;color:#a38e76;text-align:left}.lobby .foot a{color:#e9c48c}
 @media(min-width:760px){.lw{margin-top:-46px}.hero img{height:clamp(420px,46vw,640px);object-position:50% 70%}.hero h1{left:50%;right:auto;width:46%;top:7%;font-size:clamp(60px,8.4vw,124px)}.gps{grid-template-columns:repeat(3,1fr);gap:18px}.gp{grid-template-columns:1fr;align-items:start}.gp img{height:auto;aspect-ratio:840/520}.gt{padding:14px 18px 20px}.gt b{font-size:29px}.lcols{grid-template-columns:1fr 1fr;gap:44px;margin-top:32px}}
+.wg button:last-child:nth-child(odd){grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -174,8 +190,11 @@ body.lobby{background:#120a07;color:#f1e3cb;--gold:#e8a33d}
 <div class="modal" id="nameM" role="dialog" aria-modal="true" aria-labelledby="nmT"><form class="ticket stack" id="nameF"><h2 id="nmT" style="margin:0">Who’s playing?</h2><input class="fld" id="nmI" maxlength="16" placeholder="Your name" aria-label="Your name" autocomplete="nickname"><button class="go" type="submit" id="nmGo">I’m in</button><button class="alt" type="button" id="nmWatch">Just watching</button></form></div>
 <div class="modal" id="invite" role="dialog" aria-modal="true" aria-labelledby="ivT"><div class="ticket"><h2 id="ivT">Invite friends</h2><p class="sm">Scan it, open the link, or type the code on the Drankin’ Games page.</p><div id="ivCode"></div><div id="ivQR" hidden></div><input class="fld" id="ivLink" readonly aria-label="Room link" style="font-size:16px"><div class="row"><button class="alt" id="ivCopy" type="button">Copy link</button><button class="alt" id="ivShare" type="button">Share…</button><button class="alt" data-x type="button">Done</button></div></div></div>
 <div class="modal" id="menuM" role="dialog" aria-modal="true" aria-labelledby="mnT"><div class="ticket"><h2 id="mnT">Menu</h2><div class="mlist"><button class="alt" id="mSound" type="button"></button><button class="alt" id="mVoice" type="button"></button><button class="alt" id="mRules" type="button">How to play</button><button class="alt" id="mName" type="button">Change my name</button><button class="alt" id="mGroup" type="button">Rename the group</button><button class="alt" id="mInstall" type="button" hidden>Install on this device</button></div><div id="mPl"></div><div class="row"><button class="alt" data-x type="button">Done</button></div></div></div>
-<div class="modal rules" id="rulesM" role="dialog" aria-modal="true" aria-labelledby="ruT"><div class="ticket"><h2 id="ruT">Horseraces</h2><ol><li>The <b>four Aces</b> are the horses. They line up at the starting line.</li><li><b>6, 7 or 8 cards</b> are laid across the top to make the track. Face down keeps it a mystery. Face up shows the odds, because every card on the track is one that horse can’t draw.</li><li>Everyone <b>picks an Ace and a wager</b> before the race.</li><li>The <b>dealer flips</b> the draw pile one card at a time. The Ace of that suit moves up one spot.</li><li><b>Setbacks</b> (face-down track): once every horse is past a track card, it flips over and that suit drops back a spot. The dealer can turn this off.</li><li>The <b>first Ace past the last track card wins</b>.</li><li>Backed a loser? <b>You do your wager.</b> Backed the winner? <b>You hand yours out</b>, doubled if it was a 5-1 long shot or better on a face-up track. In points games you win or lose the points instead.</li><li><b>Waterfall:</b> everyone starts drinking together. The person who starts it can stop any time, and each person after can only stop once the one before them has.</li></ol><h2 style="margin-top:20px">Quarters</h2><ol><li>Everyone names a <b>wager</b>, then takes <b>one shot each</b>, in turn.</li><li><b>Tap 1, aim:</b> stop the line that swings left and right when it runs through the green ring.</li><li><b>Tap 2, power:</b> stop the line that slides forward and back when it crosses the green ring around the glass.</li><li>The quarter gets slammed down on the bar and bounces up at the glass.</li><li><b>Tipsy and Last call</b> add a third tap: hit it right as the quarter smacks the table, or it bounces flat.</li><li>Sink it and you <b>hand out your wager</b>. Miss and it’s yours.</li></ol>
-<h2 style="margin-top:20px">Flip Cup</h2><ol><li><b>Swipe up</b> on the cup to flip it. Too soft and it falls short, too hard and it spins past.</li><li>It has to land <b>upside down on its rim</b>. If it doesn’t, set it up and swipe again.</li><li><b>Red vs Blue:</b> you can’t flip until the teammate on your left lands theirs. Uneven teams? The short side goes around again.</li><li>First team done wins and <b>hands out its wagers</b>. The other side pays up.</li></ol>
+<div class="modal rules" id="rulesM" role="dialog" aria-modal="true" aria-labelledby="ruT"><div class="ticket"><div class="r-horse"><h2 id="ruT">Horseraces</h2><ol><li>The <b>four Aces</b> are the horses. They line up at the starting line.</li><li><b>6, 7 or 8 cards</b> are laid across the top to make the track. Face down keeps it a mystery. Face up shows the odds, because every card on the track is one that horse can’t draw.</li><li>Everyone <b>picks an Ace and a wager</b> before the race.</li><li>The <b>dealer flips</b> the draw pile one card at a time. The Ace of that suit moves up one spot.</li><li><b>Setbacks</b> (face-down track): once every horse is past a track card, it flips over and that suit drops back a spot. The dealer can turn this off.</li><li>The <b>first Ace past the last track card wins</b>.</li><li>Backed a loser? <b>You do your wager.</b> Backed the winner? <b>You hand yours out</b>, doubled if it was a 5-1 long shot or better on a face-up track. In points games you win or lose the points instead.</li><li><b>Waterfall:</b> everyone starts drinking together. The person who starts it can stop any time, and each person after can only stop once the one before them has.</li></ol></div>
+<div class="r-quarters"><h2>Quarters</h2><ol><li>Everyone names a <b>wager</b>, then takes <b>one shot each</b>, in turn.</li><li><b>Tap 1, aim:</b> stop the line that swings left and right when it runs through the green ring.</li><li><b>Tap 2, power:</b> stop the line that slides forward and back when it crosses the green ring around the glass.</li><li>The quarter gets slammed down on the bar and bounces up at the glass.</li><li><b>Tipsy and Last call</b> add a third tap: hit it right as the quarter smacks the table, or it bounces flat.</li><li>Sink it and you <b>hand out your wager</b>. Miss and it’s yours.</li></ol>
+</div>
+<div class="r-flip"><h2>Flip Cup</h2><ol><li><b>Swipe up</b> on the cup to flip it. Too soft and it falls short, too hard and it spins past.</li><li>It has to land <b>upside down on its rim</b>. If it doesn’t, set it up and swipe again.</li><li><b>Red vs Blue:</b> you can’t flip until the teammate on your left lands theirs. Uneven teams? The short side goes around again.</li><li>First team done wins and <b>hands out its wagers</b>. The other side pays up.</li></ol>
+</div>
 <p class="sm">Water and soda count for every wager, and anyone can pass.</p><div class="row"><button class="alt" data-x type="button">Got it</button></div></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -468,36 +487,55 @@ function showCard(R,k,anim){const e=$('card');if(!e)return;e.innerHTML=k<0?'':`<
 /* ---------- panels ---------- */
 const chip=s=>`<span class="pip" style="--hc:${HORSE[s].c}">${HORSE[s].p}&#xFE0E;</span>`;
 function draw(){
-  if(!cur())return;const P=phase(),R=cur(),was=document.body.dataset.ph;document.body.dataset.ph=P;document.body.dataset.g=gid();if(was&&was!==P&&P!=='bet')$('box').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});else if(was&&was!==P)scrollTo({top:0});$('gname').textContent=(G.name?G.name+' · ':'')+GAMES[gid()].n;
+  if(!cur())return;const P=phase(),R=cur(),was=document.body.dataset.ph;document.body.dataset.ph=P;document.body.dataset.g=gid();if(P==='bet'&&was&&was!=='bet')big('');if(P!=='bet'){document.body.classList.remove('asking');view='';su=null;fresh=false;swi=false}if(was&&was!==P&&P!=='bet')$('box').scrollIntoView({behavior:calm?'auto':'smooth',block:'start'});else if(was&&was!==P)scrollTo({top:0});$('gname').textContent=(G.name?G.name+' · ':'')+GAMES[gid()].n;
   const pan=$('panel');
-  if(pan.contains(document.activeElement)&&document.activeElement.id==='ownTx'&&P==='bet'){pan.dataset.stale=1;return}
+  if(pan.contains(document.activeElement)&&document.activeElement.id==='ownTx'&&P==='bet')return;
   if(P==='bet')betPanel(pan,R);else if(P==='run')runPanel(pan,R);else if(P==='play')playPanel(pan,R);else if(P==='done')donePanel(pan,R);
   drawMenu();
 }
 function mini(){for(const c of document.querySelectorAll('canvas[data-h]')){const r=c.getBoundingClientRect();if(!r.width)continue;c.width=r.width*2;c.height=r.height*2;const x=c.getContext('2d');x.scale(2,2);const s=Math.min(r.width/215,r.height/182);x.fillStyle='rgba(255,255,255,.18)';x.beginPath();x.arc(r.width/2,r.height*.55,r.height*.44,0,7);x.fill();drawHorse(x,r.width/2+100*s,r.height-9,s,c.dataset.h==='S'?6.8:7.5,.95,c.dataset.h)}}
-function sideList(R,P){const tt=totals(),d=dealerOf();return `<div class="ticket"><h2>${P==='bet'?'Who’s in':'The bets'}</h2><ul class="pl">${players().map(p=>{const b=R.bets&&R.bets[p.id];return `<li class="${here(p)?'':'off'}"><span class="nm">${esc(p.n)}</span>${p.id===d?`<span class="tag">${gid()==='horse'?'Dealer':'Host'}</span>`:''}${tt.w[p.id]?`<span class="sm">${tt.w[p.id]} win${tt.w[p.id]>1?'s':''}</span>`:''}${R.unit==='points'?`<span class="sm">${tt.p[p.id]>0?'+':''}${tt.p[p.id]||0} pts</span>`:''}<span class="bt">${b?(b.s?chip(b.s)+' ':gid()==='flip'&&R.mode==='teams'?teamDot(b.t)+' ':'')+esc(wagLabel(b,R.unit))+shotTag(R,p.id):`<span class="sm">${P==='bet'?(here(p)?'Choosing…':'Away'):'Sat out'}</span>`}</span></li>`}).join('')||'<li>Nobody yet</li>'}</ul></div>`}
+function sideList(R,P){return `<div class="ticket"><h2>The bets</h2>${whoList(R,P)}</div>`}
+function whoList(R,P){const tt=totals(),d=dealerOf();return `<ul class="pl">${players().map(p=>{const b=R.bets&&R.bets[p.id];return `<li class="${here(p)?'':'off'}"><span class="nm">${esc(p.n)}</span>${p.id===d?`<span class="tag">${gid()==='horse'?'Dealer':'Host'}</span>`:''}${tt.w[p.id]?`<span class="sm">${tt.w[p.id]} win${tt.w[p.id]>1?'s':''}</span>`:''}${R.unit==='points'?`<span class="sm">${tt.p[p.id]>0?'+':''}${tt.p[p.id]||0} pts</span>`:''}<span class="bt">${b?(b.s?chip(b.s)+' ':gid()==='flip'&&R.mode==='teams'?teamDot(b.t)+' ':'')+esc(wagLabel(b,R.unit))+shotTag(R,p.id):`<span class="sm">${P==='bet'?(here(p)?(sitOut[p.id]?'Sitting out':'Choosing…'):'Away'):'Sat out'}</span>`}</span></li>`}).join('')||'<li>Nobody yet</li>'}</ul>`}
+/* ---------- one question at a time ---------- */
+const SETUP={
+ unit:{q:'What are we playing for?',c:()=>[['drinks','Drinks','Sips, shots, waterfalls and dares'],['soft','Soft drinks','Same idea, no alcohol'],['points','Points','Just keeping score']]},
+ up:{q:'Pick a track',c:()=>[[false,'Mystery track','Track cards stay face down, and surprise setbacks knock horses back.'],[true,'Show the odds','Track cards face up, so you can see each horse’s chances.']]},
+ lvl:{q:'How hard should it be?',c:()=>gid()==='quarters'?[[1,'Warm-up','Slow lines and a big glass'],[2,'Regular','A real shot glass'],[3,'Tipsy','Faster, plus a timed bounce'],[4,'Last call','Fastest, and the room is spinning']]:[[1,'Warm-up','Almost any decent flip lands'],[2,'Regular','Needs a good flick'],[3,'Tipsy','Not much room for error'],[4,'Last call','It has to be perfect']]},
+ mode:{q:'Teams or solo?',c:()=>[['teams','Red vs Blue','You can’t flip until the teammate on your left lands theirs.'],['solo','Every cup for itself','First cup to land wins.']]}};
+const setupSteps=()=>({horse:['unit','up'],quarters:['unit','lvl'],flip:['unit','mode','lvl']})[gid()];
+let su=null,dr={},ed=false,swi=false,more=false,fresh=false,bk='',sitOut={},view='';
+const needSide=R=>gid()==='horse'||gid()==='flip'&&R.mode==='teams';
+const canRun=()=>{const d=dealerOf();return d===me||G.host===me||!present[d]};
 function betPanel(pan,R){
-  const ms=mine();if(!ms.find(p=>p.id===betFor))betFor=ms[0]?ms[0].id:'';
-  const b=betFor&&R.bets&&R.bets[betFor]||{},od=R.up&&R.track?chances(R.track):null,o=opt(),d=dealerOf(),dealer=d===me,can=dealer||G.host===me||!present[d];
-  const wait=players().filter(p=>here(p)&&!(R.bets&&R.bets[p.id])),nb=Object.keys(R.bets||{}).length;
-  const horse=gid()==='horse',seg=(k,l)=>`<div class="seg">${l.map(([v,t])=>`<button type="button" data-o="${k}" data-v="${v}" aria-pressed="${String(o[k])===String(v)}" ${can?'':'disabled'}>${t}</button>`).join('')}</div>`;
-  pan.className='pan two';
-  const tabs=`<div class="tabs" role="group" aria-label="Pick a game">${Object.entries(GAMES).map(([g,x])=>`<button type="button" data-game="${g}" aria-pressed="${g===gid()}" ${can?'':'disabled'}>${x.n}</button>`).join('')}</div>`;
-  const ready=horse||gid()==='quarters'||R.mode!=='teams'?nb>0:['R','B'].every(t=>Object.values(R.bets||{}).some(b=>b.t===t));
-  pan.innerHTML=tabs+`<div class="ticket"><h2>${horse?`Race ${R.no}: pick your horse`:`Round ${R.no}: name your wager`}</h2>
-   ${betFor?`<div class="who">${ms.length>1?ms.map(p=>`<button type="button" data-for="${p.id}" aria-pressed="${p.id===betFor}">${esc(p.n)}${R.bets&&R.bets[p.id]?' ✓':''}</button>`).join(''):''}<button type="button" class="add" id="addP">+ Friend without a phone</button></div>
-   ${horse?`<div class="hs">${SUITS.map(s=>`<button type="button" class="hb" style="--hc:${HORSE[s].c}" data-s="${s}" aria-pressed="${b.s===s}" ${od&&od[s]<=0?'disabled':''}><canvas data-h="${s}"></canvas><b>${HORSE[s].n}</b>${od?`<span class="od">${oddsText(od[s])}</span>`:`<small>Ace of ${HORSE[s].w}</small>`}</button>`).join('')}</div>`:gid()==='flip'&&R.mode==='teams'?teamPick(R):''}
-   ${od?'<p class="sm" style="margin-top:8px">Odds come from the face-up track. A long shot at 5-1 or more pays double.</p>':''}
-   <p class="h3">Your wager</p><div class="ws">${WAG[R.unit].map(([k,l])=>`<button type="button" data-w="${k}" aria-pressed="${(b.w||(horse?pendW:ownOpen?'own':''))===k}">${l}</button>`).join('')}</div>
-   ${(b.w||(horse?pendW:ownOpen?'own':''))==='own'?`<div style="margin-top:10px"><label class="l" for="ownTx">Your dare</label><input class="fld" id="ownTx" maxlength="40" placeholder="Sing the chorus" value="${esc(b.tx||pendTx)}"></div>`:''}
-   <p class="sm" style="margin-top:8px">${b.w?`${b.s?`You’re on <b>${HORSE[b.s].n}</b>.`:'You’re in.'} ${R.unit==='points'?'Win and you gain it, lose and it’s gone.':'Lose and you do it. Win and you hand it out.'}`:horse?'Tap a horse to place your bet.':'Tap a wager to get in.'}</p>`:`<p class="sm">You’re watching this one.</p><button class="go" type="button" id="joinIn" style="margin-top:10px">Join in</button>`}${!horse?`<button class="alt" type="button" id="pracB" style="width:100%;margin-top:14px">${PR?'Stop practicing':gid()==='quarters'?'Practice a bounce':'Practice a flip'}</button>`:''}</div>
-  <div class="stack" style="gap:14px">${sideList(R,'bet')}
-   <div class="ticket"><h2>${horse?(dealer?'You’re the dealer':esc(uidName(d))+' is dealing'):(dealer?'You run the table':esc(uidName(d))+' runs the table')}</h2>
-    <div class="opt">${!horse?`<div style="flex-basis:100%"><div class="t">Difficulty</div>${seg('lvl',Object.entries(LV).map(([k,v])=>[k,v.n]))}</div>${gid()==='flip'?`<div style="flex-basis:100%"><div class="t">Sides</div>${seg('mode',[['teams','Red vs Blue'],['solo','Every cup for itself']])}</div>`:''}<div><div class="t">Playing for</div>${seg('unit',[['drinks','Drinks'],['soft','Soft drinks'],['points','Points']])}</div>`:`<div><div class="t">Track length</div>${seg('len',[[6,'6'],[7,'7'],[8,'8']])}</div><div><div class="t">Track cards</div>${seg('up',[[false,'Face down'],[true,'Face up']])}</div><div><div class="t">Playing for</div>${seg('unit',[['drinks','Drinks'],['soft','Soft drinks'],['points','Points']])}</div>${o.up?'':`<div><div class="t">Setbacks</div>${seg('back',[[true,'On'],[false,'Off']])}</div>`}<div><div class="t">Flipping</div>${seg('auto',[[false,'Dealer flips'],[true,'Auto']])}</div>`}</div>
-    ${can?`<button class="go" type="button" id="startB" style="margin-top:16px" ${ready?'':'disabled'}>${ready?{horse:'Start race',quarters:'Start shooting',flip:'Start flipping'}[gid()]:nb?'Need someone on each team':'Waiting for a bet'}</button><p class="sm" style="margin-top:10px">${nb&&wait.length?'Still choosing: '+esc(wait.map(p=>p.n).join(', ')):nb?'All bets are in.':''}</p>`:`<p class="sm" style="margin-top:14px">${wait.length?'Still choosing: '+esc(wait.map(p=>p.n).join(', ')):'All bets are in. Waiting on '+esc(uidName(d))+' to start.'}</p>`}</div></div>`;
+  const g=gid(),ms=mine(),bets=R.bets||{},d=dealerOf(),can=canRun(),o=opt(),ready=!!(R.set||R.bets),horse=g==='horse';
+  const k=g+R.no+'|'+(R.track||[]).join('');if(bk!==k){if(!bk.startsWith(g+R.no+'|')){sitOut={};su=null;fresh=false}bk=k;dr={};ed=false}
+  if(!can)su=null;else if(!ready&&su===null){su=0;fresh=true}
+  if(!ed){const n=ms.find(p=>!bets[p.id]&&!sitOut[p.id]);betFor=n?n.id:(ms.some(p=>p.id===betFor)?betFor:ms[0]?ms[0].id:'')}
+  const picking=ms.length&&(ed||!bets[betFor]&&!sitOut[betFor]),side=needSide(R),steps=setupSteps(),total=(fresh?steps.length:0)+(side?2:1);
+  const who=betFor&&betFor!==me?esc(nameOf(betFor))+', ':'',cap=t=>who?t[0].toLowerCase()+t.slice(1):t;
+  const frame=(n,q,body,back,foot='')=>`<div class="ticket step"><div class="stp">${back?'<button type="button" class="lnk" id="backB">← Back</button>':'<span></span>'}${total>1&&n?`<span class="dots" role="img" aria-label="Step ${n} of ${total}">${Array.from({length:total},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`:''}</div><h2>${q}</h2>${body}${foot}</div>`;
+  const choice=(attr,t,sub,on)=>`<button type="button" class="ch" ${attr} aria-pressed="${!!on}"><b>${t}</b>${sub?`<span>${sub}</span>`:''}</button>`;
+  const seg=(k,l)=>`<div class="seg">${l.map(([v,t])=>`<button type="button" data-o="${k}" data-v="${v}" aria-pressed="${String(o[k])===String(v)}">${t}</button>`).join('')}</div>`;
+  const how='<button type="button" class="lnk" id="howB">How to play</button>';let h='',v='';
+  if(swi&&can){v='switch';h=frame(0,'What are we playing next?',Object.entries(GAMES).map(([q,x])=>choice(`data-game="${q}"`,x.n,x.d,q===g)).join(''),true)}
+  else if(su!==null){const key=steps[su],S=SETUP[key];v='set'+su;h=frame(fresh?su+1:0,S.q,S.c().map(([v,t,q])=>choice(`data-set="${key}" data-v="${v}"`,t,q,(!fresh||more)&&String(o[key])===String(v))).join('')+(key==='up'?(more?`<div class="opt"><div><div class="t">Track length</div>${seg('len',[[6,'6'],[7,'7'],[8,'8']])}</div><div><div class="t">Who flips</div>${seg('auto',[[false,'Dealer'],[true,'Auto']])}</div><div><div class="t">Setbacks (mystery track)</div>${seg('back',[[true,'On'],[false,'Off']])}</div></div>`:'<button type="button" class="lnk" id="moreB">More options</button>'):''),su>0||!fresh)}
+  else if(!ready){v='wait';h=frame(0,esc(uidName(d))+' is setting up '+GAMES[g].n,`<p class="sm">You’ll pick ${horse?'your horse':'your wager'} in a second.</p>${how}`)}
+  else if(!ms.length){v='watch';h=frame(0,'You’re watching',`<p class="sm">${players().filter(p=>bets[p.id]).length} in so far.</p><button class="go" type="button" id="joinIn">Join in</button>`)}
+  else if(picking){const base=fresh?steps.length:0,cur0=bets[betFor]||{};
+    if(side&&!dr.k){v='side'+betFor;const od=horse&&R.up&&R.track?chances(R.track):null;
+      h=frame(base+1,who+cap(horse?'Pick your horse':'Pick your team'),horse?`<div class="hs">${SUITS.map(s=>`<button type="button" class="hb" style="--hc:${HORSE[s].c}" data-s="${s}" aria-pressed="${cur0.s===s}" ${od&&od[s]<=0?'disabled':''}><canvas data-h="${s}"></canvas><b>${HORSE[s].n}</b>${od?`<span class="od">${oddsText(od[s])}</span>`:`<small>Ace of ${HORSE[s].w}</small>`}</button>`).join('')}</div>${od?'<p class="sm" style="margin-top:10px">5-1 or longer pays double.</p>':''}`:teamPick(R),ed||fresh&&can,`<div class="lnks">${how}${ed?'':'<button type="button" class="lnk" id="sitB">Sit this one out</button>'}</div>`)}
+    else{v='wager'+betFor;h=frame(base+(side?2:1),who+cap('What’s your wager?'),(dr.own?`<label class="l" for="ownTx">Your dare</label><input class="fld" id="ownTx" maxlength="40" placeholder="Sing the chorus" value="${esc(cur0.tx||'')}" autocomplete="off"><button type="button" class="go" id="ownB" style="margin-top:12px">That’s my wager</button>`:`${dr.k&&horse?`<p class="onh">${chip(dr.k)} Riding on <b>${HORSE[dr.k].n}</b></p>`:''}<div class="wg">${WAG[R.unit].map(([k,l])=>`<button type="button" data-w="${k}" aria-pressed="${cur0.w===k}">${l}</button>`).join('')}</div><p class="sm" style="margin-top:12px">${R.unit==='points'?'Win and you gain it. Lose and it’s gone.':'Lose and you do it. Win and you hand it to somebody else.'}</p>`),side||ed||dr.own||fresh&&can,side||dr.own?'':`<div class="lnks">${how}${ed?'':'<button type="button" class="lnk" id="sitB">Sit this one out</button>'}</div>`)}
+  }else{v='in';const wait=players().filter(p=>here(p)&&!bets[p.id]&&!sitOut[p.id]),nb=Object.keys(bets).length,ok=g!=='flip'||R.mode!=='teams'?nb>0:['R','B'].every(t=>Object.values(bets).some(b=>b.t===t)),alone=players().length<2,mb=bets[me];
+    const go={horse:'Start race',quarters:'Start shooting',flip:'Start flipping'}[g];
+    h=`<div class="ticket step in"><h2>${mb||ms.some(p=>bets[p.id])?'You’re in!':'Sitting this one out'}</h2>${whoList(R,'bet')}
+     ${alone?'<button class="go gold" type="button" id="invB">Invite friends</button>':''}
+     ${can?`<button class="go" type="button" id="startB" ${ok?'':'disabled'}>${ok?go:nb?'Need someone on each team':'Waiting for a wager'}</button>`:''}
+     <p class="sm" style="margin-top:12px;text-align:center">${wait.length?'Still choosing: '+esc(wait.map(p=>p.n).join(', ')):can?(alone?'':'Everybody’s in.'):'Everybody’s in. Waiting on '+esc(uidName(d))+' to start.'}</p>
+     <div class="acts2"><button type="button" class="alt" id="chgB">${mb||nb?'Change my wager':'Get in after all'}</button><button type="button" class="alt" id="addP">Add a friend without a phone</button>${horse?'':`<button type="button" class="alt" id="pracB">${PR?'Stop practicing':gid()==='quarters'?'Practice a bounce':'Practice a flip'}</button>`}${can?'<button type="button" class="alt" id="setB">Game setup</button><button type="button" class="alt" id="swB">Switch game</button>':''}</div></div>`;fresh=false}
+  document.body.classList.toggle('asking',v!=='in'&&!(v.startsWith('side')&&horse&&R.up)&&v!=='watch');
+  pan.className='pan one';pan.innerHTML=h;if(view!==v){view=v;scrollTo({top:0});if(v.startsWith('wager')&&dr.own)setTimeout(()=>$('ownTx')&&$('ownTx').focus(),30)}
   mini();
 }
-let pendW='s2',pendTx='',ownOpen=false;
 function runPanel(pan,R){
   const d=dealerOf();pan.className='pan two';
   pan.innerHTML=`<div class="ticket"><div class="deal"><button class="cd" id="pile" type="button" aria-label="Flip the top card"><div class="back"></div></button><div class="cd" id="card"></div><div><div class="last" id="last"></div></div><div id="call" aria-live="polite" style="grid-column:1/-1">Riders up!</div></div>
@@ -527,33 +565,41 @@ function donePanel(pan,R){
 }
 function drawMenu(){const m=$('mPl');if(!G)return;const l=players().filter(p=>p.id!==me&&(p.uid===me||G.host===me));m.innerHTML=l.length?`<p class="h3">Take someone out</p><ul class="pl">${l.map(p=>`<li><span class="nm">${esc(p.n)}</span><button class="alt bt" type="button" data-rm="${p.id}">Remove</button></li>`).join('')}</ul>`:''}
 
+const pendW='s2',pendTx='';
 /* ---------- actions ---------- */
 const err=e=>toast('That didn’t go through. Check your connection and try again.');
 const upd=o=>ref.update(o).catch(err);
+function wager(ch){const o=Object.assign({},ch);if(dr.k)o[gid()==='horse'?'s':'t']=dr.k;ed=false;dr={};place(o)}
 function place(ch){const R=cur(),g=gid();if(R.phase!=='bet'||!betFor)return;const b=Object.assign(g==='horse'?{w:pendW}:{},g==='horse'&&pendW==='own'?{tx:pendTx}:{},R.bets&&R.bets[betFor],ch);if(b.w!=='own')delete b.tx;
   ref.child(key()).transaction(r=>{if(!r||r.phase!=='bet'||r.no!==R.no)return r;r.bets=r.bets||{};if(g==='flip'&&!b.t){const c=t=>Object.values(r.bets).filter(x=>x.t===t).length;b.t=c('R')<=c('B')?'R':'B'}if(g==='horse'?b.s:b.w)r.bets[betFor]=b;return r}).catch(err)}
 function startRace(){unlock();if(gid()!=='horse')return startTable();const no=G.race.no,o=opt();ref.child('race').transaction(r=>{if(!r||r.phase!=='bet'||r.no!==no||!r.bets)return r;if(!r.track||r.track.length!==r.len)r.track=dealTrack(r.len);r.order=dealRest(r.track);if(r.back)r.order=r.order.concat(dealRest(r.track));r.phase='run';r.startAt=now()+LEAD;if(o.auto)r.auto={i:0,at:r.startAt+900};return r}).catch(err)}
 function flip(){unlock();if(!L||L.win||!canFlip())return;const n=L.T.length,t=now();if(t<G.race.startAt||t<L.free)return;ref.child('race/flips/f'+n).transaction(v=>v||now()).catch(err)}
 function goAuto(){if(!L||L.win||!canFlip())return;const n=L.T.length;ref.child('race/auto').transaction(v=>v||{i:n,at:Math.max(now()+300,L.free,G.race.startAt+900)}).catch(err)}
 function nextRace(){if(gid()!=='horse')return nextTable();const R=G.race,w=L&&L.win;if(!w)return;const nd=nextDealer(dealerOf()),o=opt();
-  ref.transaction(g=>{if(!g||!g.race||g.race.no!==R.no||g.race.phase!=='run')return g;const r=g.race;g.hist=g.hist||{};g.hist['r'+r.no]={w,unit:r.unit,x:mult(r,w),bets:r.bets||{}};g.race=newRace(r.no+1,nd,o);return g}).catch(err)}
-function setOpt(k,v){v=k==='len'||k==='lvl'?+v:k==='unit'||k==='mode'?v:v==='true';const o=Object.assign(opt(),{[k]:v});if(String(opt()[k])===String(v)&&G.opt&&k in G.opt)return;
-  ref.transaction(g=>{const K=GAMES[g&&g.game]?GAMES[g.game].k:'race';if(!g||!g[K]||g[K].phase!=='bet')return g;g.opt=o;const r=g[K];if(K!=='race'){r.lvl=o.lvl;r.unit=o.unit;if(K==='f')r.mode=o.mode}else{r.len=o.len;r.unit=o.unit;r.up=o.up;r.back=!o.up&&o.back}if(k==='len'||k==='up'){if(o.up){r.track=dealTrack(o.len);delete r.bets}else delete r.track}
-    if(k==='unit'&&r.bets)for(const b of Object.values(r.bets))if(!WAG[o.unit].some(w=>w[0]===b.w)){b.w='s2';delete b.tx}return g}).then(()=>{if(o.up&&(k==='len'||k==='up'))toast('New track dealt. Check the odds and bet again.')}).catch(err)}
+  ref.transaction(g=>{if(!g||!g.race||g.race.no!==R.no||g.race.phase!=='run')return g;const r=g.race;g.hist=g.hist||{};g.hist['r'+r.no]={w,unit:r.unit,x:mult(r,w),bets:r.bets||{}};g.race=newRace(r.no+1,nd,o);g.race.set=true;return g}).catch(err)}
+function setOpt(k,v,fin){v=k==='len'||k==='lvl'?+v:k==='unit'||k==='mode'?v:v==='true';const o=Object.assign(opt(),{[k]:v});const same=String(opt()[k])===String(v)&&G.opt&&k in G.opt,had=!!cur().bets;if(same&&!(fin&&!cur().set))return;
+  ref.transaction(g=>{const K=GAMES[g&&g.game]?GAMES[g.game].k:'race';if(!g||!g[K]||g[K].phase!=='bet')return g;g.opt=o;const r=g[K];if(K!=='race'){r.lvl=o.lvl;r.unit=o.unit;if(K==='f')r.mode=o.mode}else{r.len=o.len;r.unit=o.unit;r.up=o.up;r.back=!o.up&&o.back}if(fin)r.set=true;if(!same&&(k==='len'||k==='up')){if(o.up){r.track=dealTrack(o.len);delete r.bets}else delete r.track}
+    if(k==='unit'&&r.bets)for(const b of Object.values(r.bets))if(!WAG[o.unit].some(w=>w[0]===b.w)){b.w='s2';delete b.tx}return g}).then(()=>{if(had&&o.up&&(k==='len'||k==='up'))toast('New track dealt. Check the odds and bet again.')}).catch(err)}
 function giveTo(from,to){const R=cur();ref.child(key()).transaction(r=>{if(!r||r.no!==R.no)return r;const b=r.bets[from];r.gives=r.gives||{};const m=r.gives[from]=r.gives[from]||{};if(Object.values(m).reduce((a,x)=>a+x,0)>=gives(R,b))return r;m[to]=(m[to]||0)+1;return r}).catch(err)}
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const D=b.dataset;
-  if(D.s)place({s:D.s});else if(D.w){pendW=D.w;ownOpen=D.w==='own'&&!pendTx;const has=cur().bets&&cur().bets[betFor];if(has||gid()!=='horse'&&betFor)place(Object.assign({w:D.w},D.w==='own'?{tx:pendTx}:{}));else draw()}
-  else if(D.for){betFor=D.for;draw()}else if(D.o)setOpt(D.o,D.v);else if(D.give)giveTo(D.give,D.to);
-  else if(D.game)switchGame(D.game);else if(D.team)place({t:D.team,w:(cur().bets&&cur().bets[betFor]||{}).w||pendW});else if(D.cup){myLane=D.cup;draw()}else if(b.id==='pracB')practice();else if(b.id==='tapB')return;else if(b.id==='skipB')skipShot();
+  if(D.s){dr.k=D.s;draw()}else if(D.team){dr.k=D.team;draw()}
+  else if(D.w){if(D.w==='own'){dr.own=true;draw();return}wager({w:D.w})}
+  else if(b.id==='ownB'){const t=$('ownTx').value.trim();if(!t){$('ownTx').focus();return}$('ownTx').blur();wager({w:'own',tx:t})}
+  else if(D.set){const n=setupSteps().length,last=su+1>=n;setOpt(D.set,D.v,last);if(last){cur().set=true;su=null;more=false}else su++;draw()}
+  else if(b.id==='backB'){if(swi)swi=false;else if(su!==null){if(su>0)su--;else su=null}else if(dr.own)dr.own=false;else if(dr.k)dr.k=null;else if(ed)ed=false;else if(canRun())su=setupSteps().length-1;draw()}
+  else if(b.id==='moreB'){more=true;draw()}else if(b.id==='howB')$('rulesM').classList.add('open');else if(b.id==='sitB'){sitOut[betFor]=true;draw()}
+  else if(b.id==='invB')$('inviteBtn').click();else if(b.id==='chgB'){stopPractice();sitOut={};const l=mine();betFor=l.length?(l.find(p=>p.id===me)||l[0]).id:'';ed=true;dr={};draw()}
+  else if(b.id==='setB'){stopPractice();su=0;fresh=false;draw()}else if(b.id==='swB'){stopPractice();swi=true;draw()}
+  else if(D.o)setOpt(D.o,D.v);else if(D.give)giveTo(D.give,D.to);
+  else if(D.game){swi=false;if(D.game===gid())draw();else switchGame(D.game)}else if(D.cup){myLane=D.cup;draw()}else if(b.id==='pracB')practice();else if(b.id==='tapB')return;else if(b.id==='skipB')skipShot();
   else if(b.id==='addP')askName('ex');else if(b.id==='joinIn')askName('me');else if(b.id==='startB')startRace();else if(b.id==='flipB'||b.id==='pile')flip();else if(b.id==='autoB')goAuto();else if(b.id==='nextB')nextRace()});
-$('panel').addEventListener('focusout',e=>{if(e.target.id!=='ownTx')return;pendTx=e.target.value.trim();const has=cur().bets&&cur().bets[betFor];if(has&&has.tx!==pendTx)place({w:'own',tx:pendTx});setTimeout(draw,0)});
-$('panel').addEventListener('keydown',e=>{if(e.target.id==='ownTx'&&e.key==='Enter')e.target.blur()});
+$('panel').addEventListener('keydown',e=>{if(e.target.id==='ownTx'&&e.key==='Enter'){e.preventDefault();$('ownB').click()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.open').forEach(m=>{if(m.id!=='nameM'||myPid)m.classList.remove('open')});if(e.key===' '&&phase()==='run'&&!e.target.closest('input,button,.modal')){e.preventDefault();flip()}});
 document.addEventListener('click',e=>{if(e.target.closest('[data-x]')||e.target.classList.contains('modal')&&e.target.id!=='nameM')e.target.closest('.modal').classList.remove('open');const r=e.target.closest('[data-rm]');if(r)upd({['players/'+r.dataset.rm]:null,[key()+'/bets/'+r.dataset.rm]:null})});
 let askK='me';
 function askName(k){askK=k;$('nmT').textContent=k==='ex'?'Who’s sharing your phone?':k==='grp'?'Name the group':'Who’s playing?';$('nmI').maxLength=k==='grp'?40:16;$('nmI').placeholder=k==='grp'?'Saturday crew':k==='ex'?'Their name':'Your name';$('nmI').value=k==='me'?(G&&G.players&&G.players[me]?G.players[me].n:LS.g('me','')):k==='grp'?G.name||'':'';$('nmGo').textContent=k==='ex'?'Add them':k==='grp'?'Save':'I’m in';$('nmWatch').textContent=k==='me'&&!(G.players&&G.players[me])?'Just watching':'Cancel';$('nameM').classList.add('open');setTimeout(()=>$('nmI').focus(),60)}
 $('nameF').onsubmit=e=>{e.preventDefault();unlock();const n=$('nmI').value.trim();if(!n){$('nmI').focus();return}
-  if(askK==='grp')upd({name:n});else if(askK==='ex'){const id='x'+Math.random().toString(36).slice(2,9);betFor=id;upd({['players/'+id]:{n,uid:me,ex:true,at:now()}})}
+  if(askK==='grp')upd({name:n});else if(askK==='ex'){const id='x'+Math.random().toString(36).slice(2,9);betFor=id;ed=false;stopPractice();upd({['players/'+id]:{n,uid:me,ex:true,at:now()}})}
   else{LS.s('me',n);myPid=me;const old=G.players&&G.players[me];upd({['players/'+me]:{n,uid:me,at:old&&old.at||now()}});if(prRef)prRef.update({n}).catch(()=>{})}$('nameM').classList.remove('open')};
 $('nmWatch').onclick=()=>{if(askK==='me')SS.s('watch-'+ROOM,'1');$('nameM').classList.remove('open')};
 $('menuBtn').onclick=()=>{drawMenu();$('menuM').classList.add('open')};$('mRules').onclick=()=>{$('menuM').classList.remove('open');$('rulesM').classList.add('open')};
@@ -574,7 +620,7 @@ let PR=null,V=null,myLane='',C=null,winAt=0,winKey='';
 
 function startTable(){const g=gid(),R=cur(),K=key();stopPractice();ref.child(K).transaction(r=>{if(!r||r.phase!=='bet'||r.no!==R.no||!r.bets)return r;const ids=players().map(p=>p.id).filter(i=>r.bets[i]);if(!ids.length)return r;r.phase='play';r.startAt=now()+3600;
   if(g==='quarters'){r.order=ids}else{r.line={};if(r.mode==='teams'){for(const t of['R','B'])r.line[t]=ids.filter(i=>r.bets[i].t===t);if(!r.line.R.length||!r.line.B.length){r.phase='bet';delete r.line;return r}r.legs=Math.max(r.line.R.length,r.line.B.length)}else{for(const i of ids)r.line[i]=[i];r.legs=1}}return r}).catch(err)}
-function nextTable(){const R=cur(),g=gid(),K=key(),f=wonBy(g,R),nd=nextDealer(dealerOf()),o=opt();ref.transaction(x=>{if(!x||!x[K]||x[K].no!==R.no||x[K].phase!=='play')return x;const r=x[K],won={};for(const [id,b] of Object.entries(r.bets||{}))won[id]=f(id,b)?1:0;const bets={};for(const id in r.bets)if(!(r.shots&&r.shots[id]&&r.shots[id].skip))bets[id]=r.bets[id];x.hist=x.hist||{};x.hist[K+r.no]={unit:r.unit,bets,won,g};x[K]=newRace(r.no+1,nd,o,g);return x}).catch(err)}
+function nextTable(){const R=cur(),g=gid(),K=key(),f=wonBy(g,R),nd=nextDealer(dealerOf()),o=opt();ref.transaction(x=>{if(!x||!x[K]||x[K].no!==R.no||x[K].phase!=='play')return x;const r=x[K],won={};for(const [id,b] of Object.entries(r.bets||{}))won[id]=f(id,b)?1:0;const bets={};for(const id in r.bets)if(!(r.shots&&r.shots[id]&&r.shots[id].skip))bets[id]=r.bets[id];x.hist=x.hist||{};x.hist[K+r.no]={unit:r.unit,bets,won,g};x[K]=newRace(r.no+1,nd,o,g);x[K].set=true;return x}).catch(err)}
 function switchGame(g){if(g===gid())return;stopPractice();const o=opt(),d=dealerOf();ref.transaction(x=>{if(!x)return x;x.game=g;if(!x[GAMES[g].k])x[GAMES[g].k]=newRace(1,d,o,g);return x}).catch(err)}
 
 /* ---- Quarters ---- */
@@ -865,7 +911,8 @@ function changes(){ /* alerts for me */
   const all=R.phase==='bet'&&Object.keys(R.bets||{}).length&&players().filter(here).every(p=>R.bets[p.id]);
   const got={};for(const [f,m] of Object.entries(R.gives||{}))if(m[me])got[f]=m[me];
   if(pk.no!==undefined){
-    if(g!==pk.g&&R.phase==='bet')alertMe('join','Now playing '+GAMES[g].n);
+    if(g!==pk.g&&R.phase==='bet'&&!canRun())alertMe('join','Now playing '+GAMES[g].n);
+    else if(R.no!==pk.no&&iPlay&&!document.hidden)SFX.ding('turn');
     else if(R.no!==pk.no&&iPlay)alertMe('turn',g!=='horse'?'New round. Name your wager!':d===me?'You’re the dealer! Pick your horse too.':'Bets are open. Pick your horse!');
     else if(all&&!pk.all&&d===me&&players().length>1)alertMe('turn','All bets are in. Start when you’re ready!');
     if(R.phase==='run'&&pk.phase==='bet'&&document.hidden)alertMe('turn',g==='horse'?'They’re at the post!':GAMES[g].n+' is starting!');
