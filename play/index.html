@@ -875,7 +875,7 @@ const DiceEngine=(()=>{
     const pr=parlayRule(rules);
     T.parlay=(pr&&free.length===1&&T.dice.filter(d=>d.k).length===4)?{prev:T.dice[free[0]].v,pts:T.setPts,rule:pr}:null;
     for(const i of free){T.dice[i].v=rng();T.dice[i].s=0}
-    T.thrown=free; T.rid++; T.calls={};
+    T.thrown=free; T.rid++; T.calls={}; T.flash='';
     const v=thrownVals(T);
     /* Parlay resolves on its own */
     if(T.parlay){
@@ -883,18 +883,26 @@ const DiceEngine=(()=>{
       if(d===1||d===5){
         const gain=P.pts*2+single(d);
         T.bank+=gain;T.setPts=0;T.dice.forEach(x=>{x.k=0;x.s=0});T.status='ready';
-        T.log.push('PARLAY! Rolled a '+d+' — doubled to +'+gain+'. Pick up all 5 and roll on');
+        T.flash='PARLAY!';T.log.push('PARLAY! Rolled a '+d+' — doubled to +'+gain+'. Pick up all 5 and roll on');
         return {event:'parlay',gain};
       }
       if(P.rule!=='Parlay'&&d===P.prev){
         T.bank+=P.pts;T.setPts=0;T.dice.forEach(x=>{x.k=0;x.s=0});T.status='ready';
-        T.log.push('Same die ('+d+') — safe! Pick up all 5 and roll on');
+        T.flash='SAFE!';T.log.push('Same die ('+d+') — safe! Pick up all 5 and roll on');
         return {event:'same'};
       }
       T.status='zonk';
       if(P.rule==='Parlay + Munson'){T.munson=1;T.log.push('Missed the Parlay — MUNSON! ZONK and lose next turn')}
       else T.log.push('Missed the Parlay — ZONK');
       return {event:'zonk'};
+    }
+    /* 2 Pair resolves on its own: bank any scoring dice, +1 X, pick up all 5 */
+    if(rules.includes('2 Pair')&&twoPair(v)){
+      const add=best(v).pts;
+      T.bank+=T.setPts+add;T.setPts=0;T.dice.forEach(x=>{x.k=0;x.s=0});T.status='ready';T.munson=0;
+      T.xs.p2=(T.xs.p2||0)+1;T.flash='2 PAIR!';
+      T.log.push('Rolled '+v.join('·')+' — 2 PAIR! +1 X'+(add?', banked +'+add:'')+'. Pick up all 5 and roll on');
+      return {event:'p2',gain:add};
     }
     if(best(v).pts>0){T.status='rolled';T.log.push('Rolled '+v.join('·'));return {event:'rolled'}}
     T.status='zonk';T.zkind=free.length===5?(T.rid===1?'bloadz':'sav'):'zonk';
@@ -1098,6 +1106,7 @@ function renderDice(){
     if(D&&D.status==='over'&&D.n===state.turns.length-1&&D.result){const pp=c.g.by[D.p],pn=pp?(pp.nick||pp.name):'';msg=(D.result==='ZONK'?pn+' ZONKED. ':D.result==='SAVANNAH'||D.result==='BLOADZ'?pn+' — '+D.result+'. ':pn+' '+D.result.toLowerCase()+'. ')+msg}
   }
   else if(T.status==='zonk'){big=T.munson?'MUNSON!':({bloadz:'BLOADZ!',sav:'SAVANNAH!'}[T.zkind]||'ZONK!');msg=T.munson?'Missed the Parlay — turn over, and the next one too.':T.zkind==='sav'?'You rolled all 5 again and nothing scored. The turn is over and its points are lost.':T.zkind==='bloadz'?'Nothing scored on your first roll. The turn is over.':'No scoring dice. The turn is over and its points are lost.'}
+  else if(T.status==='ready'&&T.flash){big=T.flash;msg=(T.flash==='2 PAIR!'?'2 Pair counts — +1 X. ':T.flash==='SAFE!'?'Same die — you’re safe. ':'Doubled! ')+'Pick up all 5 and roll again — '+fmt(T.bank)+' banked so far.'}
   else if(T.status==='ready') msg=T.bank>0?'Pick up all 5 and roll again — '+fmt(T.bank)+' banked so far.':'Roll all 5 dice.';
   else{
     const info=DE.stayInfo(T,c.entered);
@@ -1514,10 +1523,10 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
    <h3 id="r-special">Special Rules</h3>
    <p>When a player stays on a milestone they pick one Special Rule to add: <b>1st to 3,000 · 1st to 5,000 (Halftime) · 1st to 8,000 · last to 3,000</b>. Only 3 or 4 ever make it in. Quick Play: all are on from the start.</p>
    <ul>
-    <li><b>2 Pair</b> — roll 4 or 5 dice and get two pairs. 4 of a kind and 5 of a kind count as two pairs. Call it: any scoring dice in that roll are banked (four 2s = 200, four 6s = 600, four 1s = 1,100), then pick up all 5 and roll on. No scoring dice in it? It’s still a 2 Pair — keep your points and roll all 5. 1 X each time, no limit.</li>
+    <li><b>2 Pair</b> — roll 4 or 5 dice and get two pairs. 4 of a kind and 5 of a kind count as two pairs. Scoring or not, you pick up all 5 and roll again: any scoring dice in that roll are banked (four 2s = 200, four 6s = 600, four 1s = 1,100), and a no-score 2 Pair keeps your points. A 2 Pair can never be a Savannah or a Zonk. 1 X each time, no limit.</li>
     <li><b>Ziggety</b> — roll 5 dice and land one off a straight. Call it, pick up all dice and roll again — no points for that roll. 1 X, once per turn.</li>
-    <li><b>Parlay</b> — with 4 scoring dice down, roll the last die. Hit a 1 or 5 and double the other four; bank, pick up all, roll on.
-     <br><b>+ Same Die:</b> lands on the number it showed before? Safe — pick up all and roll on, no doubling.
+    <li><b>Parlay</b> — with 4 scoring dice down, you’d usually stay. Instead, roll the 5th die. Hit a 1 or 5 and the other four double, plus the new die scores; pick up all 5 and roll on. Example: 350 on 4 dice, roll a 1 → 350×2 + 100 = 800. Miss and it’s a Zonk.
+     <br><b>+ Same Die:</b> also safe if the 5th die lands on the number it showed before (it was a 2, you roll a 2). No doubling — keep your 350 and roll all 5 again.
      <br><b>+ Munson:</b> miss both and you also lose your next turn.</li>
     <li><b>246 Save</b> — roll 5 dice: a 2, 4 and 6 plus two scoring dice. Call it, bank, pick up all dice, keep rolling. 1 X, once per turn.</li>
     <li><b>Evil Doom</b> — roll three 6s at once, then say “THANK YOU DOOM” six times out loud. 6 X’s. (Push-up variation: 6 push-ups.)</li>
