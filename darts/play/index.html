@@ -226,6 +226,7 @@ body.tv .pts span.now{font-size:clamp(40px,5vw,90px)}
   <button class="tbtn" id="tvBtn" type="button" aria-pressed="false">TV view</button>
   <button class="tbtn" id="setupBtn" type="button">Players &amp; setup</button>
   <button class="tbtn" id="newBtn" type="button">Restart</button>
+  <button class="tbtn" id="moreBtn" type="button" aria-expanded="false">⋯ More</button>
 </header>
 
 <div class="wrap">
@@ -450,6 +451,7 @@ function goLocal(){
 function render(){
   if(!state) return;
   const g=calc(state), ro=mode==='view';
+  document.body.classList.toggle('started',state.turns.some(t=>(t.darts||[]).length)&&!g.winner);
   $('gname').textContent=state.name||'Darts night';
   $('gdate').textContent=state.date||'';
   document.body.classList.toggle('ro',ro);
@@ -765,5 +767,12 @@ window.ALERT_ADAPTER={hook:fn=>{const r0=render;render=function(){const out=r0.a
 <style>@media (max-width:700px) and (orientation:portrait){.top{padding-top:calc(env(safe-area-inset-top,0px) + 32px)}}</style>
 <style>.tbtn.leave{background:#b3261e;color:#fff;border-color:#000}.tbtn.leave:hover{filter:brightness(1.1)}body:not(.lobby) .top .brand{cursor:pointer}</style>
 <script>(()=>{const b=document.querySelector('.top .brand');if(!b)return;b.setAttribute('title','Back to the Cricket Ticket home page');b.addEventListener('click',()=>{if(/[?&]r=/.test(location.search))location.href='./'})})();</script>
+<style>
+body:not(.started) #moreBtn{display:none}
+body.started:not(.moreopen) .top :is(#setupBtn,#newBtn){display:none!important}
+body.started:not(.moreopen):not(.tv) .top #tvBtn{display:none!important}
+body.moreopen #moreBtn{background:#FFF4E0;color:#111}
+</style>
+<script>(()=>{const b=document.getElementById('moreBtn');if(!b)return;const close=()=>{document.body.classList.remove('moreopen');b.textContent='⋯ More';b.setAttribute('aria-expanded',false)};b.addEventListener('click',()=>{const on=document.body.classList.toggle('moreopen');b.textContent=on?'✕ Less':'⋯ More';b.setAttribute('aria-expanded',on)});document.querySelector('.top').addEventListener('click',e=>{if(e.target.closest('#setupBtn,#newBtn,#tvBtn')&&document.body.classList.contains('moreopen'))close()})})();</script>
 </body>
 </html>
