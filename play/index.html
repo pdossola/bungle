@@ -248,6 +248,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
 
   <section class="card dicecard" id="dicecard" aria-label="Dice table">
     <div class="dhead"><h2>🎲 Dice</h2><div id="dWho"></div><div class="dtot" id="dTot" hidden></div></div>
+    <div class="inplay" id="inPlay"></div>
     <div class="dreamban" id="dreamBan" hidden><b>✦ DREAMLAND ✦</b><span>+1 X every turn</span></div>
     <div class="seatbar" id="seatBar" hidden></div>
     <div class="feltw">
@@ -259,6 +260,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
     </div>
     <div class="dacts"><button type="button" id="dPick" hidden>Pick scoring dice</button><button type="button" id="dRoll">Roll 5 dice</button><button type="button" id="dStay" hidden>Stay</button></div>
     <ol class="dlog" id="dlog"></ol>
+    <button type="button" class="manbtn" id="manBtn">✎ Fix the score by hand</button>
   </section>
   <div class="banners" id="banners" aria-live="polite"></div>
   <div class="board" id="board" aria-label="Scoreboard"></div>
@@ -355,7 +357,10 @@ body.lobby .wrap,body.lobby .top>*:not(.brand),body.lobby .foot{display:none!imp
       <h2>Play Bungle Dice</h2>
       <p class="lbnote" style="margin-bottom:14px">Start a room, then send friends the code or link. Everyone rolls their own dice from their own phone or computer.</p>
       <label class="lbname" for="lbName">Name your group</label><input id="lbName" maxlength="40" placeholder="Thursday crew" autocomplete="off">
-      <button class="lbbig" type="button" id="lbNew">Start a new game</button>
+      <button class="lbbig" type="button" id="lbNew">🎲 Play with online dice</button>
+      <p class="lbnote lbsub">Everyone rolls on their phone. The app keeps score for you.</p>
+      <button class="lbbig lbreal" type="button" id="lbReal">📝 Real dice · scoreboard only</button>
+      <p class="lbnote lbsub">Roll your own dice at the table and enter each turn’s score.</p>
     </div>
     <div class="card">
       <h2>Join a game</h2>
@@ -1062,7 +1067,9 @@ function dreamBurst(){
 }
 function renderDice(){
   if(!state||!$('dicecard')) return;
-  const dOn=!state.noDice; $('dicecard').hidden=!dOn; if(!dOn) return;
+  const dOn=!state.noDice; $('dicecard').hidden=!dOn; document.body.classList.toggle('online',dOn); if(!dOn) return;
+  {const ar=activeRules(state);$('inPlay').innerHTML='<span class="iplbl">Rules in play</span>'+(ar.length?ar.map(r=>'<b>'+esc(r)+'</b>').join(''):'<i>No special rules yet — they’re picked at 3,000 · 5,000 · 8,000</i>');}
+  $('manBtn').textContent=document.body.classList.contains('manual')?'✓ Done fixing scores':'✎ Fix the score by hand';
   buildDice();
   const c=diceCtx(), T=c.T, cur=c.cur, name=cur?(cur.nick||cur.name):'';
   const tid=T?T.p+':'+T.n:'';
@@ -1203,7 +1210,8 @@ function showMissing(){
   $('lbMsg').textContent='There’s no game with code '+ROOM+'. Check the code, or start a new game.';$('lbMsg').hidden=false;
   $('lbCode').value=ROOM;
 }
-$('lbNew').onclick=()=>{try{sessionStorage.setItem('bungle-newname',$('lbName').value.trim())}catch(e){}goRoom(newCode(),true)};
+$('lbNew').onclick=()=>{try{sessionStorage.setItem('bungle-newname',$('lbName').value.trim());sessionStorage.setItem('bungle-newmode','dice')}catch(e){}goRoom(newCode(),true)};
+$('lbReal').onclick=()=>{try{sessionStorage.setItem('bungle-newname',$('lbName').value.trim());sessionStorage.setItem('bungle-newmode','real')}catch(e){}goRoom(newCode(),true)};
 $('lbName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('lbNew').click()}});
 $('lbJoinF').addEventListener('submit',e=>{e.preventDefault();const c=$('lbCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(c.length<4){$('lbMsg').textContent='Room codes are 5 letters and numbers, like K7QPM.';$('lbMsg').hidden=false;return}goRoom(c,false)});
 $('lbRules').onclick=()=>$('rulesBtn').click();
@@ -1249,7 +1257,7 @@ else{
       if(!v&&!state){
         let mine=false;try{mine=sessionStorage.getItem('bungle-new')===ROOM}catch(e){}
         if(mine){
-          const b=blank();b.host=me.uid;b.created=Date.now();try{b.name=sessionStorage.getItem('bungle-newname')||'';sessionStorage.removeItem('bungle-newname')}catch(e){}state=b;
+          const b=blank();b.host=me.uid;b.created=Date.now();try{b.name=sessionStorage.getItem('bungle-newname')||'';sessionStorage.removeItem('bungle-newname');if(sessionStorage.getItem('bungle-newmode')==='real')b.noDice=true;sessionStorage.removeItem('bungle-newmode')}catch(e){}state=b;
           ref.set(b).then(()=>{try{sessionStorage.removeItem('bungle-new')}catch(e){};setTimeout(()=>$('setupBtn').click(),150)}).catch(er=>note('Couldn’t start the room ('+(er.code||er.message)+').'));
           pickMode();return;
         }
@@ -1585,5 +1593,18 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
 </style>
 <style>.tbtn.leave{background:#C8321C;color:#fff;border-color:#000}.tbtn.leave:hover{filter:brightness(1.1)}body:not(.lobby) .top .brand{cursor:pointer}</style>
 <script>(()=>{const b=document.querySelector('.top .brand');if(!b)return;b.setAttribute('title','Back to the Bungle Dice home page');b.addEventListener('click',()=>{if(/[?&]r=/.test(location.search))location.href='./'})})();</script>
+<style>
+.lbsub{margin:6px 2px 14px;font-size:14px}
+.lbreal{background:var(--card);color:var(--ink)}
+.inplay{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px}
+.inplay .iplbl{font-weight:800;text-transform:uppercase;letter-spacing:.06em;font-size:11px;color:var(--soft)}
+.inplay b{background:var(--gold);color:var(--dark);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-size:13px}
+.inplay i{color:var(--soft)}
+.manbtn{display:block;margin:10px auto 0;background:none;border:0;color:var(--soft);font-weight:700;font-size:14px;text-decoration:underline;min-height:40px;cursor:pointer}
+body.online:not(.manual) #entry,body.online:not(.manual) .side>section[aria-label="Social and Sympathy X's"]{display:none!important}
+body:not(.online) .manbtn{display:none}
+body.online.manual #entry{outline:4px solid var(--gold)}
+</style>
+<script>(()=>{const b=document.getElementById('manBtn');if(!b)return;b.addEventListener('click',()=>{const on=document.body.classList.toggle('manual');b.textContent=on?'✓ Done fixing scores':'✎ Fix the score by hand';if(on){const e=document.getElementById('entry');e&&e.scrollIntoView({behavior:'smooth',block:'start'})}})})();</script>
 </body>
 </html>
