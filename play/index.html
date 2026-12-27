@@ -1089,7 +1089,7 @@ function dreamBurst(){
 }
 function renderDice(){
   if(!state||!$('dicecard')) return;
-  botTick();
+  botTick(); stampCheck();
   {const g0=calc(state),on=(state.turns.length>0||!!(D&&D.status&&D.status!=='over'))&&!state.ended&&!g0.winner;document.body.classList.toggle('started',on);}
   const dOn=!state.noDice; $('dicecard').hidden=!dOn; document.body.classList.toggle('online',dOn); if(!dOn) return;
   {const ar=activeRules(state);$('inPlay').innerHTML='<span class="iplbl">Rules in play</span>'+(ar.length?ar.map(r=>'<b>'+esc(r)+'</b>').join(''):'<i>No special rules yet — they’re picked at 3,000 · 5,000 · 8,000</i>');}
@@ -1201,6 +1201,25 @@ $('dStay').onclick=()=>{const c=diceCtx();if(!c.can||!c.T)return;const T=c.T;
   let info=DE.stayInfo(T,c.entered);
   if(!info.ok&&!DE.selIdx(T).length){const t2=JSON.parse(JSON.stringify(T));DE.selectBest(t2);info=DE.stayInfo(t2,c.entered)}
   if(info.ok)postTurn('score',info.total,T);else postTurn('spaz',0,T)};
+/* ---- SPAZ / SPACE'D stamp ---- */
+let stampSeen=-1;
+function stampCheck(){
+  const n=state.turns.length;
+  if(stampSeen<0||n<stampSeen){stampSeen=n;return}
+  if(n===stampSeen) return;
+  const fresh=state.turns.slice(stampSeen); stampSeen=n;
+  const t=[...fresh].reverse().find(t=>['spaz','name','spaced'].includes(t.kind)); if(!t) return;
+  const p=state.players.find(x=>x.id===t.p), who=p?(p.nick||p.name):'';
+  showStamp(t.kind==='spaced'?'SPACE’D':t.kind==='name'?'NAME SPAZ':'SPAZ!',who);
+}
+function showStamp(word,who){
+  let el=document.getElementById('spazStamp');
+  if(!el){el=document.createElement('div');el.id='spazStamp';el.setAttribute('aria-live','assertive');document.body.appendChild(el);el.addEventListener('click',()=>el.classList.remove('on'))}
+  el.innerHTML='<div class="stp"><b>'+esc(word)+'</b><span>'+esc(who)+'</span></div>';
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  try{navigator.vibrate&&navigator.vibrate([90,60,180])}catch(e){}
+  clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('on'),2600);
+}
 /* ---- SPACE'D: 15 seconds to make your first roll ---- */
 let spKey='', spStart=0;
 function spaceTick(){
@@ -1209,7 +1228,8 @@ function spaceTick(){
   const c=diceCtx(), g=c.g, cur=c.cur, n=g.P.length, lastT=state.turns[state.turns.length-1];
   const ruleDue=SLOTS.some(([k])=>g.ms[MSK[k]]&&!state.rules[k]&&!state.quick);
   const halftime=g.half>=0&&state.turns.length===n*(g.half+1);
-  const due=!!cur&&!c.over&&!cur.cpu&&!!cur.uid&&!c.T&&!c.munson&&!!lastT&&n>1&&!halftime&&!ruleDue&&!$('pickRule').classList.contains('open')&&!diceBusy;
+  const named=state.players.some(p=>(p.name||'').trim());
+  const due=!!cur&&!c.over&&!cur.cpu&&!c.T&&!c.munson&&named&&!halftime&&!document.querySelector('.modal.open')&&!diceBusy;
   if(!due){el.hidden=true;spKey='';return}
   const key=state.turns.length+':'+cur.id;
   if(key!==spKey){spKey=key;spStart=Date.now()}
@@ -1561,7 +1581,7 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
     <li>Call a player by their “Govt. Name” (that’s a <b>NAME SPAZ</b>).</li>
     <li><b>Online dice:</b> Stay when you’re not allowed to — all 5 dice scoring (hot dice), right after a 2 Pair or Parlay, under 350 before you’re in, or keeping a die that doesn’t score.</li>
    </ul>
-   <p><span class="rk">SPACE’D</span> your turn and you’re missing or zoned out? Any two players count to 10 out loud together. Reach 10 before you notice and you lose that turn. Nobody can be SPACE’D during Halftime.<br><b>Online dice:</b> you get 15 seconds to make your first roll — the clock shows on the dice table. Run out and you’re SPACE’D.</p>
+   <p><span class="rk">SPACE’D</span> your turn and you’re missing or zoned out? Any two players count to 10 out loud together. Reach 10 before you notice and you lose that turn. Nobody can be SPACE’D during Halftime.<br><b>Online dice:</b> you get 15 seconds to make your first roll — the clock shows on the dice table. Run out and you’re SPACE’D. (The clock waits while a pop-up like Pick a Special Rule is open.)</p>
 
    <h3 id="r-x">Earning X’s</h3>
    <p class="rnote">Golden rule: call it out loud, or it doesn’t count.</p>
@@ -1665,6 +1685,15 @@ body.moreopen #moreBtn{background:#FFF4E0;color:var(--dark)}
 <style>
 .dclock{margin-left:auto;font:16px Bungee,sans-serif;background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 12px}
 .dclock.hurry{background:var(--die);color:#fff;animation:glow .5s ease-in-out infinite alternate}
+</style>
+<style>
+#spazStamp{position:fixed;inset:0;z-index:9998;display:none;align-items:center;justify-content:center;pointer-events:none;background:rgba(17,15,26,.35)}
+#spazStamp.on{display:flex;pointer-events:auto;animation:stpFade 2.6s ease forwards}
+#spazStamp .stp{transform:rotate(-14deg);border:10px solid #C8321C;border-radius:18px;padding:10px 34px 14px;color:#C8321C;background:rgba(255,244,224,.92);text-align:center;box-shadow:0 0 0 4px rgba(255,244,224,.92),0 0 0 8px #C8321C;animation:stpSlam .45s cubic-bezier(.2,1.6,.4,1) both;-webkit-mask-image:radial-gradient(circle at 30% 40%,#000 60%,rgba(0,0,0,.82) 61%,#000 75%);mask-image:radial-gradient(circle at 30% 40%,#000 60%,rgba(0,0,0,.82) 61%,#000 75%)}
+#spazStamp .stp b{display:block;font:400 clamp(64px,19vw,140px)/1 Bungee,sans-serif;letter-spacing:.04em}
+#spazStamp .stp span{display:block;font:400 clamp(18px,5vw,30px)/1.1 "Permanent Marker",cursive;color:#110F1A;margin-top:4px}
+@keyframes stpSlam{0%{transform:rotate(-14deg) scale(3.2);opacity:0}60%{opacity:1}100%{transform:rotate(-14deg) scale(1);opacity:1}}
+@keyframes stpFade{0%,80%{opacity:1}100%{opacity:0}}
 </style>
 </body>
 </html>
