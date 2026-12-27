@@ -144,6 +144,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
   <button class="tbtn" id="rulesBtn" type="button">📖 Rules</button>
   <button class="tbtn" id="tvBtn" type="button" aria-pressed="false">TV view</button>
   <button class="tbtn end" id="endBtn" type="button">End game</button>
+  <button class="tbtn" id="moreBtn" type="button" aria-expanded="false">⋯ More</button>
 </header>
 
 <style>
@@ -1067,6 +1068,7 @@ function dreamBurst(){
 }
 function renderDice(){
   if(!state||!$('dicecard')) return;
+  {const g0=calc(state),on=(state.turns.length>0||!!(D&&D.status&&D.status!=='over'))&&!state.ended&&!g0.winner;document.body.classList.toggle('started',on);}
   const dOn=!state.noDice; $('dicecard').hidden=!dOn; document.body.classList.toggle('online',dOn); if(!dOn) return;
   {const ar=activeRules(state);$('inPlay').innerHTML='<span class="iplbl">Rules in play</span>'+(ar.length?ar.map(r=>'<b>'+esc(r)+'</b>').join(''):'<i>No special rules yet — they’re picked at 3,000 · 5,000 · 8,000</i>');}
   $('manBtn').textContent=document.body.classList.contains('manual')?'✓ Done fixing scores':'✎ Fix the score by hand';
@@ -1606,5 +1608,12 @@ body:not(.online) .manbtn{display:none}
 body.online.manual #entry{outline:4px solid var(--gold)}
 </style>
 <script>(()=>{const b=document.getElementById('manBtn');if(!b)return;b.addEventListener('click',()=>{const on=document.body.classList.toggle('manual');b.textContent=on?'✓ Done fixing scores':'✎ Fix the score by hand';if(on){const e=document.getElementById('entry');e&&e.scrollIntoView({behavior:'smooth',block:'start'})}})})();</script>
+<style>
+body:not(.started) #moreBtn{display:none}
+body.started:not(.moreopen) .top :is(#undoBtn,#diceBtn,#setupBtn,#newBtn,#endBtn){display:none!important}
+body.started:not(.moreopen):not(.tv) .top #tvBtn{display:none!important}
+body.moreopen #moreBtn{background:#FFF4E0;color:var(--dark)}
+</style>
+<script>(()=>{const b=document.getElementById('moreBtn');if(!b)return;b.addEventListener('click',()=>{const on=document.body.classList.toggle('moreopen');b.textContent=on?'✕ Less':'⋯ More';b.setAttribute('aria-expanded',on)});document.querySelector('.top').addEventListener('click',e=>{const t=e.target.closest('#undoBtn,#diceBtn,#setupBtn,#newBtn,#endBtn,#tvBtn');if(t&&document.body.classList.contains('moreopen')){document.body.classList.remove('moreopen');b.textContent='⋯ More';b.setAttribute('aria-expanded',false)}})})();</script>
 </body>
 </html>
