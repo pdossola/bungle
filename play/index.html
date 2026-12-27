@@ -886,7 +886,7 @@ const DiceEngine=(()=>{
         T.flash='PARLAY!';T.log.push('PARLAY! Rolled a '+d+' — doubled to +'+gain+'. Pick up all 5 and roll on');
         return {event:'parlay',gain};
       }
-      if(P.rule!=='Parlay'&&d===P.prev){
+      if(P.rule==='Parlay + Same Die'&&d===P.prev){
         T.bank+=P.pts;T.setPts=0;T.dice.forEach(x=>{x.k=0;x.s=0});T.status='ready';
         T.flash='SAFE!';T.log.push('Same die ('+d+') — safe! Pick up all 5 and roll on');
         return {event:'same'};
@@ -1527,7 +1527,7 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
     <li><b>Ziggety</b> — roll 5 dice and land one off a straight. Call it, pick up all dice and roll again — no points for that roll. 1 X, once per turn.</li>
     <li><b>Parlay</b> — with 4 scoring dice down, you’d usually stay. Instead, roll the 5th die. Hit a 1 or 5 and the other four double, plus the new die scores; pick up all 5 and roll on. Example: 350 on 4 dice, roll a 1 → 350×2 + 100 = 800. Miss and it’s a Zonk.
      <br><b>+ Same Die:</b> also safe if the 5th die lands on the number it showed before (it was a 2, you roll a 2). No doubling — keep your 350 and roll all 5 again.
-     <br><b>+ Munson:</b> miss both and you also lose your next turn.</li>
+     <br><b>+ Munson:</b> same as Parlay (no same-die save). Miss the 1 or 5 and your turn ends <i>and</i> you lose your next turn.</li>
     <li><b>246 Save</b> — roll 5 dice: a 2, 4 and 6 plus two scoring dice. Call it, bank, pick up all dice, keep rolling. 1 X, once per turn.</li>
     <li><b>Evil Doom</b> — roll three 6s at once, then say “THANK YOU DOOM” six times out loud. 6 X’s. (Push-up variation: 6 push-ups.)</li>
    </ul>
