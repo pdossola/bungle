@@ -201,7 +201,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
     <div class="xs" id="xs"></div>
     <button class="save" id="saveBtn" type="button" disabled>Save turn →</button>
   </section>
-  <section class="card" aria-label="Social and Sympathy X's">
+  <section class="card" aria-label="Social and Sympathy X's" hidden style="display:none">
     <h2>Social &amp; Sympathy X’s</h2>
     <p class="nowsub" style="margin:0 0 8px">Tap everyone who earned it, then give the X.</p>
     <div class="chips" id="bonusPick"></div>
@@ -442,7 +442,12 @@ function calc(st){
       if(t.total>=3000&&!p.c3){p.c3=true;cross3.push(p.id)}
       if(t.total>5000&&half<0) half=p.log.length;
     }
-    p.log.push({t,xc,total:p.total,x:p.x,bonus:[]});
+    const le={t,xc,total:p.total,x:p.x,bonus:[]};p.log.push(le);
+    /* automatic X's: Sympathy (4 Zonks or 4 Spazzes in a row) and Social (land on someone's score) */
+    {const k=t.kind,add=(q,e,c)=>{q.x+=1;if(e){e.bonus.push(c);e.x=q.x}};
+     p.zs=['zonk','bloadz','sav'].includes(k)?(p.zs||0)+1:0; if(p.zs===4){add(p,le,'sym');p.zs=0}
+     p.ss=['spaz','name'].includes(k)?(p.ss||0)+1:0; if(p.ss===4){add(p,le,'sym');p.ss=0}
+     if(k==='score'&&p.total>0){const tie=P.filter(o=>o!==p&&o.total===p.total);if(tie.length){add(p,le,'soc');tie.forEach(o=>add(o,o.log[o.log.length-1],'soc'))}}}
   });
   const n=P.length, done=st.turns.length;
   const cur=n?P[done%n]:null, roundEnd=n>0&&done>0&&done%n===0;
@@ -555,22 +560,6 @@ function renderBanners(g){
       const who=g.ms[k==='r3'?3000:k==='r5'?5000:k==='r8'?8000:'l3'];
       out.push(`<div class="ban">${esc(nm(who))} hit “${label}” — pick a Special Rule in the panel.</div>`);
     }
-  }
-  const last=state.turns[state.turns.length-1];
-  if(last){
-    const p=g.by[last.p];
-    if(p){
-      const k=p.log.map(e=>e.t.kind), z=['zonk','bloadz','sav'], s=['spaz','name'];
-      const symGiven=(state.bonus||[]).some(b=>b.p===p.id&&b.k==='sym'&&b.at>=(last.at||0));
-      if(k.length>=4&&k.slice(-4).every(x=>z.includes(x))&&!symGiven) out.push(`<div class="ban red">${esc(nm(p.id))}: 4 Zonks in a row — Sympathy X!${ro?'':` <button type="button" data-sym="${esc(p.id)}">Award X</button>`}</div>`);
-      if(k.length>=3&&k.slice(-3).every(x=>s.includes(x))&&!symGiven) out.push(`<div class="ban red">${esc(nm(p.id))}: 3 Spazzes in a row — Sympathy X!${ro?'':` <button type="button" data-sym="${esc(p.id)}">Award X</button>`}</div>`);
-    }
-  }
-  if(g.roundEnd&&!state.social[g.round]){
-    const groups={};
-    for(const p of g.P) if(p.total>0)(groups[p.total]=groups[p.total]||[]).push(p);
-    for(const [tot,ps] of Object.entries(groups)) if(ps.length>1)
-      out.push(`<div class="ban">SOCIAL — ${ps.map(p=>esc(p.nick||p.name)).join(' & ')} tied at ${fmt(tot)}.${ro?'':` <button type="button" data-soc="${esc(tot)}">Award Social X’s</button>`}</div>`);
   }
   $('banners').innerHTML=out.join('');
 }
@@ -1525,8 +1514,8 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
     <li><b>2·4·6</b> — roll all 5: a 2, 4 and 6 plus two scoring dice (1s or 5s).</li>
     <li><b>Yahtzee</b> — roll all 5 at once, all the same number.</li>
     <li><b>Secondary Yahtzee</b> — your kept dice plus your new roll end up all the same number (e.g. keep two 5s, roll three 5s). Scoring or not, call it right then for 1 X.</li>
-    <li><b>Social</b> — end of a round, 2+ players with the same total each get an X.</li>
-    <li><b>Sympathy</b> — ZONK 4 turns in a row or SPAZ 3 turns in a row.</li>
+    <li><b>Social</b> — automatic. End your turn on the same total as another player and you both get an X.</li>
+    <li><b>Sympathy</b> — automatic. ZONK 4 turns in a row or SPAZ 4 turns in a row and you get an X.</li>
    </ul>
    <p class="rnote">This scoreboard also marks <b>IN</b> when you enter the game and <b>1K</b> for every 1,000 crossed, and <b>DL</b> for every turn in Dreamland (9,000+).</p>
 
