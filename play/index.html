@@ -299,6 +299,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
     <div class="f">Players, in rolling order (name · nickname)</div>
     <div id="sPlayers"></div>
     <button class="dbtn" type="button" id="sAdd">+ Add player</button>
+    <label class="f cpuopt" id="sCpuRow" style="flex-direction:row;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="sCpu" style="width:22px;height:22px"> 🤖 Play against the computer</label>
     <p class="foot">Changing players mid-game keeps every logged turn. Removing a player hides their column.</p>
     <div class="drow"><button class="dbtn" type="button" id="sCancel">Cancel</button><button class="dbtn go" type="button" id="sSave">Save setup</button></div>
   </div>
@@ -759,12 +760,13 @@ let sp=[];
 function drawPlayers(){
   $('sPlayers').innerHTML=sp.map((p,i)=>`<div class="prow"><input aria-label="Player ${i+1} name" data-i="${i}" data-f="name" placeholder="Player ${i+1}" value="${esc(p.name)}" maxlength="24"><input aria-label="Player ${i+1} nickname" placeholder="Nickname" data-i="${i}" data-f="nick" value="${esc(p.nick)}" maxlength="40"><button type="button" data-up="${i}" aria-label="Move up"${i?'':' disabled'}>↑</button><button type="button" data-rm="${i}" aria-label="Remove player">×</button></div>`).join('');
 }
-$('setupBtn').onclick=()=>{sp=state.players.map(p=>({...p}));$('sName').value=state.name||'';$('sDate').value=state.date||'';$('sDice').checked=!state.noDice;$('sKeep').checked=!!state.openKeep;drawPlayers();$('setup').classList.add('open');$('sName').focus()};
-$('sPlayers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)sp[i][e.target.dataset.f]=e.target.value});
-$('sPlayers').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),r=e.target.closest('[data-rm]');if(u){const i=+u.dataset.up;[sp[i-1],sp[i]]=[sp[i],sp[i-1]];drawPlayers()}if(r){sp.splice(+r.dataset.rm,1);drawPlayers()}});
-$('sAdd').onclick=()=>{if(sp.length<12){sp.push({id:uid(),name:'Player '+(sp.length+1),nick:''});drawPlayers()}};
+const cpuSync=()=>{const solo=sp.filter(p=>p.name.trim()||p.nick.trim()).length<=1;$('sCpuRow').style.display=solo?'':'none';if(!solo)$('sCpu').checked=false};
+$('setupBtn').onclick=()=>{sp=state.players.filter(p=>!p.cpu).map(p=>({...p}));$('sCpu').checked=state.players.some(p=>p.cpu);$('sName').value=state.name||'';$('sDate').value=state.date||'';$('sDice').checked=!state.noDice;$('sKeep').checked=!!state.openKeep;drawPlayers();cpuSync();$('setup').classList.add('open');$('sName').focus()};
+$('sPlayers').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)sp[i][e.target.dataset.f]=e.target.value;cpuSync()});
+$('sPlayers').addEventListener('click',e=>{const u=e.target.closest('[data-up]'),r=e.target.closest('[data-rm]');if(u){const i=+u.dataset.up;[sp[i-1],sp[i]]=[sp[i],sp[i-1]];drawPlayers()}if(r){sp.splice(+r.dataset.rm,1);drawPlayers()}cpuSync()});
+$('sAdd').onclick=()=>{if(sp.length<12){sp.push({id:uid(),name:'Player '+(sp.length+1),nick:''});drawPlayers();cpuSync()}};
 $('sCancel').onclick=()=>$('setup').classList.remove('open');
-$('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(p=>({id:p.id,name:p.name.trim()||'Player',nick:p.nick.trim(),...(p.uid?{uid:p.uid}:{})}));commit(s=>{s.name=$('sName').value.trim();s.date=$('sDate').value.trim();s.noDice=!$('sDice').checked;s.openKeep=$('sKeep').checked;if(ps.length)s.players=ps});$('setup').classList.remove('open')};
+$('sSave').onclick=()=>{const ps=sp.filter(p=>p.name.trim()||p.nick.trim()).map(p=>({id:p.id,name:p.name.trim()||'Player',nick:p.nick.trim(),...(p.uid?{uid:p.uid}:{})}));if(ps.length<=1&&$('sCpu').checked){const old=state.players.find(p=>p.cpu);ps.push(old?{...old}:{id:'cpu'+uid(),name:'Computer',nick:'Bungle Bot',cpu:true})}commit(s=>{s.name=$('sName').value.trim();s.date=$('sDate').value.trim();s.noDice=!$('sDice').checked;s.openKeep=$('sKeep').checked;if(ps.length)s.players=ps});$('setup').classList.remove('open')};
 $('diceBtn').onclick=()=>commit(s=>{s.noDice=!s.noDice});
 $('newBtn').onclick=()=>$('confirm').classList.add('open');
 $('cNo').onclick=()=>$('confirm').classList.remove('open');
@@ -976,10 +978,39 @@ function normDice(v){
 function diceCtx(){
   const g=calc(state), cur=g.cur, over=!!(g.winner||state.ended);
   const T=D&&cur&&D.p===cur.id&&D.n===state.turns.length&&D.status!=='over'?D:null;
-  const can=!!cur&&!over&&(mode==='local'||me.admin||(me.approved&&!!cur.uid&&cur.uid===me.uid));
+  const can=!!cur&&!over&&(cur.cpu?botRun:(mode==='local'||me.admin||(me.approved&&!!cur.uid&&cur.uid===me.uid)));
   const entered=cur?cur.log.some(e=>e.t.kind==='score'):false;
   const munson=!!cur&&(state.munson||[]).includes(cur.id);
   return {g,cur,T,rules:activeRules(state),can,entered,over,munson};
+}
+/* ---- computer opponent ---- */
+let botRun=false, botTimer=null;
+const botDriver=()=>mode==='local'||(me.admin&&(!state.host||state.host===me.uid));
+function botTick(){
+  if(botTimer||!state||state.noDice) return;
+  const g=calc(state), cur=g.cur;
+  if(!cur||!cur.cpu||g.winner||state.ended||!botDriver()) return;
+  botTimer=setTimeout(()=>{botTimer=null;try{botStep()}catch(e){botRun=false}},1150);
+}
+function botStep(){
+  botRun=true;
+  try{
+    const c=diceCtx(); if(!c.can||diceBusy||!c.cur||!c.cur.cpu) return;
+    if(c.munson){postTurn('skip',0,null);return}
+    const T=c.T;
+    if(!T||T.status==='ready'){act((t,cc)=>DE.roll(t,cc.rules));return}
+    if(T.status==='zonk'){postTurn(T.munson?'zonk':(T.zkind||'zonk'),0,T);return}
+    if(T.status!=='rolled') return;
+    const calls=DE.callable(T,c.rules);
+    if(calls.length){act((t,cc)=>DE.call(t,calls[0].k,cc.rules));return}
+    if(!DE.selIdx(T).length){act(t=>DE.selectBest(t));return}
+    const info=DE.stayInfo(T,c.entered), kept=T.dice.filter(d=>d.k||d.s).length, left=5-kept;
+    const total=info.total||0, need=[0,250,300,400,1000,1e9][left]||1e9;
+    const g=c.g, lead=Math.max(0,...g.P.filter(p=>p.id!==c.cur.id).map(p=>p.total));
+    const chase=lead>=8000&&c.cur.total+total<lead;
+    if(info.ok&&total>=need&&!chase){postTurn('score',total,T);return}
+    act((t,cc)=>DE.roll(t,cc.rules));
+  } finally {botRun=false}
 }
 function saveDice(T){
   D=T; renderDice();
@@ -1057,6 +1088,7 @@ function dreamBurst(){
 }
 function renderDice(){
   if(!state||!$('dicecard')) return;
+  botTick();
   {const g0=calc(state),on=(state.turns.length>0||!!(D&&D.status&&D.status!=='over'))&&!state.ended&&!g0.winner;document.body.classList.toggle('started',on);}
   const dOn=!state.noDice; $('dicecard').hidden=!dOn; document.body.classList.toggle('online',dOn); if(!dOn) return;
   {const ar=activeRules(state);$('inPlay').innerHTML='<span class="iplbl">Rules in play</span>'+(ar.length?ar.map(r=>'<b>'+esc(r)+'</b>').join(''):'<i>No special rules yet — they’re picked at 3,000 · 5,000 · 8,000</i>');}
@@ -1140,7 +1172,7 @@ function renderSeats(c){
   else if(!me.uid) h=`<span>Playing tonight? Sign in with Google to roll your own dice on your turn.</span><button type="button" class="sbtn" data-signin>Sign in to roll</button>`;
   else if(!me.approved) h=`<span>Connecting…</span>`;
   else if(!mine){
-    const open=pl.filter(p=>!p.uid);
+    const open=pl.filter(p=>!p.uid&&!p.cpu);
     h=open.length?`<span>Which player are you?</span>${open.map(p=>`<button type="button" class="sbtn" data-seat="${esc(p.id)}">${esc(p.nick||p.name)}</button>`).join('')}`:`<span>Every seat is taken. Ask the scorekeeper to add you in Players &amp; setup.</span>`;
   } else h=`<span>You’re rolling as <b>${esc(mine.nick||mine.name)}</b>.</span><button type="button" class="sbtn ghost" data-unseat>Not me</button>`;
   if(false){const n=0;h+=`<button type="button" class="sbtn${n?' hot':''}" data-access>${n?n+' asking to join':'Who can roll'}</button>`}
