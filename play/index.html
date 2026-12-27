@@ -248,7 +248,7 @@ body.tv .dacts,body.tv .seatbar,body.tv .dlog{display:none}
 <main class="main">
 
   <section class="card dicecard" id="dicecard" aria-label="Dice table">
-    <div class="dhead"><h2>🎲 Dice</h2><div id="dWho"></div><div class="dtot" id="dTot" hidden></div></div>
+    <div class="dhead"><h2>🎲 Dice</h2><div id="dWho"></div><div class="dclock" id="dClock" hidden></div><div class="dtot" id="dTot" hidden></div></div>
     <div class="inplay" id="inPlay"></div>
     <div class="dreamban" id="dreamBan" hidden><b>✦ DREAMLAND ✦</b><span>+1 X every turn</span></div>
     <div class="seatbar" id="seatBar" hidden></div>
@@ -1157,9 +1157,9 @@ function renderDice(){
   const keptAfter=T?T.dice.filter(d=>d.k||d.s).length:0, parlayNext=st==='rolled'&&keptAfter===4&&c.rules.some(r=>r.startsWith('Parlay'));
   $('dRoll').textContent=c.munson?'Skip turn':st==='zonk'?'End turn':parlayNext?'Roll 1 die — PARLAY!':'Roll '+nRoll+(nRoll===1?' die':' dice');
   $('dRoll').disabled=!c.can||(st==='rolled'&&!(sel>0));
-  $('dStay').textContent=stay.total?'Stay · bank '+fmt(stay.total):'Stay';
-  $('dStay').hidden=!(T&&st==='rolled');
-  $('dStay').disabled=!c.can||!stay.ok;
+  $('dStay').textContent=stay.ok&&stay.total?'Stay · bank '+fmt(stay.total):'Stay';
+  $('dStay').hidden=!(T&&(st==='rolled'||(st==='ready'&&T.rid>0)));
+  $('dStay').disabled=!c.can;
   $('dPick').hidden=!(T&&st==='rolled');
   $('dPick').disabled=!c.can;
   $('dlog').innerHTML=(T?T.log:[]).slice(-6).reverse().map(l=>`<li>${esc(l)}</li>`).join('');
@@ -1194,7 +1194,31 @@ $('dRoll').onclick=()=>{
   if(c.T&&c.T.status==='zonk'){postTurn(c.T.munson?'zonk':(c.T.zkind||'zonk'),0,c.T);return}
   act((T,c)=>DE.roll(T,c.rules));
 };
-$('dStay').onclick=()=>{const c=diceCtx();if(!c.can||!c.T)return;const info=DE.stayInfo(c.T,c.entered);if(!info.ok){note(info.why);return}postTurn('score',info.total,c.T)};
+$('dStay').onclick=()=>{const c=diceCtx();if(!c.can||!c.T)return;const T=c.T;
+  /* staying is always allowed — but staying when you must roll is a SPAZ */
+  if(T.status==='ready'){postTurn('spaz',0,T);return}
+  if(T.status!=='rolled')return;
+  let info=DE.stayInfo(T,c.entered);
+  if(!info.ok&&!DE.selIdx(T).length){const t2=JSON.parse(JSON.stringify(T));DE.selectBest(t2);info=DE.stayInfo(t2,c.entered)}
+  if(info.ok)postTurn('score',info.total,T);else postTurn('spaz',0,T)};
+/* ---- SPACE'D: 15 seconds to make your first roll ---- */
+let spKey='', spStart=0;
+function spaceTick(){
+  const el=$('dClock'); if(!el) return;
+  if(!state||state.noDice){el.hidden=true;return}
+  const c=diceCtx(), g=c.g, cur=c.cur, n=g.P.length, lastT=state.turns[state.turns.length-1];
+  const ruleDue=SLOTS.some(([k])=>g.ms[MSK[k]]&&!state.rules[k]&&!state.quick);
+  const halftime=g.half>=0&&state.turns.length===n*(g.half+1);
+  const due=!!cur&&!c.over&&!cur.cpu&&!!cur.uid&&!c.T&&!c.munson&&!!lastT&&n>1&&!halftime&&!ruleDue&&!$('pickRule').classList.contains('open')&&!diceBusy;
+  if(!due){el.hidden=true;spKey='';return}
+  const key=state.turns.length+':'+cur.id;
+  if(key!==spKey){spKey=key;spStart=Date.now()}
+  const left=Math.ceil((spStart+15000-Date.now())/1000);
+  el.hidden=false; el.textContent='⏱ '+Math.max(0,left); el.classList.toggle('hurry',left<=5);
+  if(left<=0&&c.can){spKey='done';postTurn('spaced',0,null);note((cur.nick||cur.name)+' got SPACE’D — took more than 15 seconds to roll.')}
+}
+setInterval(spaceTick,500);
+
 $('calls').addEventListener('click',e=>{const b=e.target.closest('[data-call]');if(b)act((T,c)=>DE.call(T,b.dataset.call,c.rules))});
 $('seatBar').addEventListener('click',e=>{
   if(e.target.closest('[data-signin]')){$('authBtn').click();return}
@@ -1535,8 +1559,9 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
     <li>Roll a die off the board.</li>
     <li>Touch or pick up dice when it’s not your turn.</li>
     <li>Call a player by their “Govt. Name” (that’s a <b>NAME SPAZ</b>).</li>
+    <li><b>Online dice:</b> Stay when you’re not allowed to — all 5 dice scoring (hot dice), right after a 2 Pair or Parlay, under 350 before you’re in, or keeping a die that doesn’t score.</li>
    </ul>
-   <p><span class="rk">SPACE’D</span> your turn and you’re missing or zoned out? Any two players count to 10 out loud together. Reach 10 before you notice and you lose that turn. Nobody can be SPACE’D during Halftime.</p>
+   <p><span class="rk">SPACE’D</span> your turn and you’re missing or zoned out? Any two players count to 10 out loud together. Reach 10 before you notice and you lose that turn. Nobody can be SPACE’D during Halftime.<br><b>Online dice:</b> you get 15 seconds to make your first roll — the clock shows on the dice table. Run out and you’re SPACE’D.</p>
 
    <h3 id="r-x">Earning X’s</h3>
    <p class="rnote">Golden rule: call it out loud, or it doesn’t count.</p>
@@ -1637,5 +1662,9 @@ body.started:not(.moreopen):not(.tv) .top #tvBtn{display:none!important}
 body.moreopen #moreBtn{background:#FFF4E0;color:var(--dark)}
 </style>
 <script>(()=>{const b=document.getElementById('moreBtn');if(!b)return;b.addEventListener('click',()=>{const on=document.body.classList.toggle('moreopen');b.textContent=on?'✕ Less':'⋯ More';b.setAttribute('aria-expanded',on)});document.querySelector('.top').addEventListener('click',e=>{const t=e.target.closest('#undoBtn,#diceBtn,#setupBtn,#newBtn,#endBtn,#tvBtn');if(t&&document.body.classList.contains('moreopen')){document.body.classList.remove('moreopen');b.textContent='⋯ More';b.setAttribute('aria-expanded',false)}})})();</script>
+<style>
+.dclock{margin-left:auto;font:16px Bungee,sans-serif;background:var(--ink);color:var(--bg);border-radius:999px;padding:4px 12px}
+.dclock.hurry{background:var(--die);color:#fff;animation:glow .5s ease-in-out infinite alternate}
+</style>
 </body>
 </html>
