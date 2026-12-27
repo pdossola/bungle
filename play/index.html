@@ -559,7 +559,7 @@ function renderBanners(g){
   for(const [k,label] of SLOTS){
     if(g.ms[k==='r3'?3000:k==='r5'?5000:k==='r8'?8000:'l3']&&!state.rules[k]&&!state.quick){
       const who=g.ms[k==='r3'?3000:k==='r5'?5000:k==='r8'?8000:'l3'];
-      out.push(`<div class="ban">${esc(nm(who))} hit “${label}” — pick a Special Rule in the panel.</div>`);
+      out.push(`<div class="ban">${esc(nm(who))} hit “${label}” — pick a Special Rule. <button type="button" data-pickrule="${k}">Pick now</button></div>`);
     }
   }
   $('banners').innerHTML=out.join('');
@@ -644,6 +644,7 @@ $('undoBtn').onclick=()=>commit(s=>{s.ended=false;const t=s.turns.pop();if(t&&s.
 $('rules').addEventListener('change',e=>{const k=e.target.dataset.slot;if(k)commit(s=>{s.rules[k]=e.target.value})});
 $('quick').onchange=e=>commit(s=>{s.quick=e.target.checked});
 $('banners').addEventListener('click',e=>{
+  {const pr=e.target.closest('[data-pickrule]');if(pr){const k=pr.dataset.pickrule,sl=SLOTS.find(x=>x[0]===k),g=calc(state);delete ruleLater[k];if(sl&&!ruleQ.some(q=>q.k===k))ruleQ.push({k,label:sl[1],who:g.ms[MSK[k]]});showRuleQ();return}}
   const sym=e.target.closest('[data-sym]'), soc=e.target.closest('[data-soc]');
   if(sym)giveBonus([sym.dataset.sym],'sym');
   if(soc){const g=calc(state), tot=+soc.dataset.soc, ids=g.P.filter(p=>p.total===tot).map(p=>p.id);
@@ -1624,7 +1625,7 @@ body.tv .sheet{grid-template-columns:auto repeat(var(--n),minmax(0,1fr))!importa
 .inplay b{background:var(--gold);color:var(--dark);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-size:13px}
 .inplay i{color:var(--soft)}
 .manbtn{display:block;margin:10px auto 0;background:none;border:0;color:var(--soft);font-weight:700;font-size:14px;text-decoration:underline;min-height:40px;cursor:pointer}
-body.online:not(.manual) #entry,body.online:not(.manual) .side>section[aria-label="Social and Sympathy X's"]{display:none!important}
+body.online:not(.manual) #entry,body.online:not(.manual) .side>section[aria-label="Social and Sympathy X's"],body.online:not(.manual) .side,body.online:not(.manual) .side>section{display:none!important}
 body:not(.online) .manbtn{display:none}
 body.online.manual #entry{outline:4px solid var(--gold)}
 </style>
